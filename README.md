@@ -1,6 +1,6 @@
 # Fusion2Pheno
 
-Code for the study *Can current benchmarks tell whether protein language models learn fusion biology? A leakage-controlled study with a paediatric focus*.
+Code for the study *Beyond gene names: a leakage-controlled evaluation of protein language models for fusion pathogenicity prediction in paediatric cancer*.
 
 The study asks whether fusion-pathogenicity predictors built on protein language models (pLMs) learn about the fused protein, or whether they recognise gene identity and data provenance. It audits and controls each shortcut in turn and compares pLM-based models with baselines that see only that shortcut:
 
