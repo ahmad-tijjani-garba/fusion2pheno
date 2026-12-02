@@ -1,15 +1,17 @@
-"""Figures 1-5 for the Fusion2Pheno manuscript, drawn from the result tables in manuscript/results/.
+"""Figures 1-6 for the Fusion2Pheno manuscript, drawn from the result tables in manuscript/results/.
 
 Usage: python make_figures.py <results dir> <figures out dir> <plotted-data out dir>
-Each figure is saved as an RGB PNG at 600 dpi (FigureN.png); its exact plotted values go to
-<plotted-data out dir>/FigureN_data.csv.
+Each figure is saved as an RGB PNG at 600 dpi; its exact plotted values go to <plotted-data out dir>/<file>_data.csv.
+File names predate the current numbering (manuscript figure: file):
 
-Fig 1: study design, drawn in TikZ (tikz/Figure1.tex) and rendered here from tikz/Figure1.pdf.
-Fig 2: AUROC by split with gene-resampled CIs (results/rev1/reanalysis/fp.csv).
-Fig 3: held-out genes on the FusionPath-style labels, every model of Table 3 (reanalysis/fp.csv and fpr.csv).
-Fig 4: gene-role-free labels: (A) AUROC per training set; (B) gain from adding each embedding to the shortcut features
-       (results/rev1/reanalysis/v2.csv).
-Fig 5: paediatric panel calls under both label sets (results/rev1/fp_rev/panel, results/rev1/v2_strict/panel).
+Figure 1 (Figure1.png): study design, drawn in TikZ (tikz/Figure1.tex next to this script) and rendered from its PDF.
+Figure 2 (Figure2Proteins.png): (A) four real fusion proteins with Pfam domains, junctions and labels; (B) t-SNE map of
+       ESM-2 embeddings of the gene-role-free sequences (results/rev1/round4/fig2_*.csv).
+Figure 3 (Figure2.png): AUROC by split with gene-resampled CIs (results/rev1/reanalysis/fp.csv).
+Figure 4 (Figure3.png): held-out genes on the FusionPath-style labels, every model of Table 4 (fp.csv and fpr.csv).
+Figure 5 (Figure4.png): gene-role-free labels: (A) AUROC per training set; (B) gain from adding each embedding to the
+       shortcut features (results/rev1/reanalysis/v2.csv).
+Figure 6 (Figure5.png): paediatric panel calls under both label sets (results/rev1/fp_rev/panel, v2_strict/panel).
 
 Style: one encoding per model across all figures (colour and marker), categorical colours from the validated palette
 in fixed order (blue, orange, aqua, yellow; checked for colour-vision deficiency), neutral greys for baselines,
@@ -96,17 +98,94 @@ def panel(ax, letter, x=-0.02):
 
 
 # ------------------------------------------------------------------ Figure 1: study design (TikZ)
-# Figure 1 is drawn in TikZ (tikz/Figure1.tex next to this script, compiled to tikz/Figure1.pdf). Here its PDF is
-# rendered to a 600-dpi RGB PNG; if the PDF is missing, Figure1.png is not written.
-TIKZ_PDF = Path(__file__).resolve().parent / "tikz" / "Figure1.pdf"
-if TIKZ_PDF.exists():
+# Figure 1 is drawn in TikZ (figures/tikz/Figure1.tex, compiled to Figure1.pdf). Here its PDF is rendered to the
+# 600-dpi RGB PNG used by both manuscripts; if the PDF is missing, the existing Figure1.png is kept.
+def render_tikz(stem):
+    """figures/tikz/<stem>.pdf -> figures/<stem>.png (600-dpi RGB); keeps the existing PNG if the PDF is missing."""
+    pdf = Path(__file__).resolve().parent / "tikz" / f"{stem}.pdf"  # tikz/ next to this script
+    if not pdf.exists():
+        print(f"note: figures/tikz/{stem}.pdf not found; {stem}.png left unchanged", flush=True)
+        return
     import pymupdf  # noqa: E402
-    page = pymupdf.open(TIKZ_PDF)[0]
-    page.get_pixmap(dpi=DPI, alpha=False).save(OUT / "Figure1.png")
     from PIL import Image  # noqa: E402
-    Image.open(OUT / "Figure1.png").convert("RGB").save(OUT / "Figure1.png", dpi=(DPI, DPI))
+    pymupdf.open(pdf)[0].get_pixmap(dpi=DPI, alpha=False).save(OUT / f"{stem}.png")
+    Image.open(OUT / f"{stem}.png").convert("RGB").save(OUT / f"{stem}.png", dpi=(DPI, DPI))
+
+
+render_tikz("Figure1")
+# ------------------------------------------------------------------ Figure 2: real fusion proteins and an embedding map
+# Data from fig2_arch3.py and fig2_data.py (results/rev1/round4/fig2_*.csv): four real fusion isoforms with Pfam-A
+# domains and junctions, and a t-SNE map of the ESM-2 650M embeddings of the gene-role-free sequences.
+F2 = REV / "round4"
+if (F2 / "fig2_architectures.csv").exists() and (F2 / "fig2_embedding_map.csv").exists():
+    arch = pd.read_csv(F2 / "fig2_architectures.csv")
+    doms = pd.read_csv(F2 / "fig2_domains.csv")
+    doms = doms[doms.pfam_name != "Pkinase"]  # the same span as PK_Tyr_Ser-Thr; draw the tyrosine kinase once
+    emap = pd.read_csv(F2 / "fig2_embedding_map.csv")
+    order = ["ERC1::RET", "NCOA4::RET", "SEPTIN9::BCAS3", "EWSR1::FLI1"]
+    label_text = {
+        "ERC1::RET": "Pathogenic: tail RET has an oncogene role and is in CIViC",
+        "NCOA4::RET": "Pathogenic: tail RET has an oncogene role and is in CIViC",
+        "SEPTIN9::BCAS3": "Benign: neither gene has a role or a registry entry",
+        "EWSR1::FLI1": "No label: neither gene has a role, so the released code excludes it",
+    }
+    dom_style = {"PK_Tyr_Ser-Thr": (BLUE, "Tyrosine kinase"), "Ets": (ORANGE, "ETS"),
+                 "Cast": (GRAY, "Coiled coil"), "ARA70": (GRAY, "ARA70"), "DUF2046": (GRAY, "DUF2046"),
+                 "EWSR1_LC": (GRAY, "Low complexity")}
+    fig = plt.figure(figsize=(FULL, 6.0))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.2, 1.0], hspace=0.38, wspace=0.12)
+    ax = fig.add_subplot(gs[0, :])
+    xmax = 1000
+    for i, f in enumerate(order):
+        r = arch.set_index("fusion").loc[f]
+        y = 1.25 * (len(order) - 1 - i)
+        h, t = f.split("::")
+        ax.add_patch(plt.Rectangle((0, y - 0.13), r.junction, 0.26, fc="white", ec=INK2, lw=0.7))
+        ax.add_patch(plt.Rectangle((r.junction, y - 0.13), r.length - r.junction, 0.26, fc=CARD, ec=INK2, lw=0.7))
+        for _, dm in doms[doms.fusion == f].iterrows():
+            col, nm = dom_style.get(dm.pfam_name, (GRAY, dm.pfam_name))
+            ax.add_patch(plt.Rectangle((dm.start, y - 0.2), dm.end - dm.start, 0.4, fc=col, ec="white", lw=0.6, zorder=3))
+            if dm.end - dm.start > 75:
+                ax.text((dm.start + dm.end) / 2, y, nm, ha="center", va="center", fontsize=5.6 if len(nm) < 13 else 5.0,
+                        color="white", zorder=4, fontweight="bold")
+        ax.plot([r.junction] * 2, [y - 0.3, y + 0.3], color=INK, lw=0.9, zorder=2.5)  # behind domains: ends show
+        ax.text(r.junction, y + 0.33, f"{int(r.junction)}", ha="center", va="bottom", fontsize=5.8, color=INK2)
+        ax.text(-15, y, f"{h}::{t}", ha="right", va="center", fontsize=7.2, color=INK, style="italic")
+        ax.text(r.length + 15, y, f"{int(r.length)} aa", ha="left", va="center", fontsize=6, color=INK2)
+        ax.text(0, y - 0.44, label_text[f], ha="left", va="center", fontsize=6.2, color=INK2, style="italic")
+    ax.set_xlim(-10, xmax + 60)
+    ax.set_ylim(-0.7, 1.25 * (len(order) - 1) + 0.6)
+    ax.set_yticks([])
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.set_xlabel("Residue position in the fusion protein (head partner white, tail partner shaded; tick: junction)")
+    ax.set_xticks(range(0, xmax + 1, 200))
+    panel(ax, "A", x=-0.13)
+
+    # titles carry the held-out-gene probe AUROCs of ESM-2 for the same property (Results; Supplementary Table S2o)
+    views = [("label", {1: (BLUE, "Cancer evidence"), 0: (ORANGE, "Normal-tissue chimera")}, "Label (probe AUROC 0.89)"),
+             ("origin", {"our translation": (AQUA, "Our translation"), "database": (GRAY, "Database sequence")},
+              "Sequence origin (probe AUROC 0.78)"),
+             ("readthrough", {1.0: (YELLOW, "Read-through pair"), 0.0: (GRAY, "Other pair")},
+              "Read-through (probe AUROC 0.75)")]
+    for k, (col, cmap, title) in enumerate(views):
+        a = fig.add_subplot(gs[1, k])
+        for val, (c, lab) in sorted(cmap.items(), key=lambda kv: kv[1][0] != GRAY, reverse=False):
+            q = emap[emap[col] == val]
+            a.scatter(q.tsne_1, q.tsne_2, s=1.6, color=c, alpha=0.55 if c == GRAY else 0.8, lw=0, label=f"{lab} ({len(q):,})",
+                      rasterized=True)
+        a.set_xticks([]); a.set_yticks([])
+        for s in a.spines.values():
+            s.set_color(GRID)
+        a.set_title(title, fontsize=7.6, color=INK, pad=3)
+        a.legend(loc="lower center", bbox_to_anchor=(0.5, -0.28), ncol=1, fontsize=6.2, markerscale=4, handletextpad=0.3)
+        if k == 0:
+            panel(a, "B", x=-0.06)
+    save(fig, "Figure2Proteins")
+    arch.merge(doms, on="fusion", how="left").to_csv(PLOT / "Figure2Proteins_architectures.csv", index=False)
+    emap.to_csv(PLOT / "Figure2Proteins_embedding_map.csv", index=False)
 else:
-    print(f"note: {TIKZ_PDF} not found; compile tikz/Figure1.tex first", flush=True)
+    print("note: results/rev1/round4/fig2_*.csv not found; Figure2Proteins.png left unchanged", flush=True)
 stages = [("1", "Reproduction", "Rebuild FusionPath and characterise its labels"),
           ("2", "Held-out splits", "Rows -> sequences -> pairs -> genes"),
           ("3", "Role-free labels", "Cancer evidence vs normal-tissue chimeras from one source"),
