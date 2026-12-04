@@ -1,6 +1,6 @@
 # Fusion2Pheno
 
-Code for the study *Beyond gene names: a leakage-controlled evaluation of protein language models for fusion pathogenicity prediction in paediatric cancer*.
+Code for the study *Benchmarking protein language models for paediatric fusion pathogenicity prediction under gene-leakage and data-provenance controls*.
 
 The study asks whether fusion-pathogenicity predictors built on protein language models (pLMs) learn about the fused protein, or whether they recognise gene identity and data provenance. It audits and controls each shortcut in turn and compares pLM-based models with baselines that see only that shortcut:
 
@@ -57,6 +57,11 @@ ESM-2 650M and FusOn-pLM are downloaded from Hugging Face on first use. FusOn-pL
 | Review analyses: stricter labels, missing-partner flags, paralogues, data-source split, reduced and stacked embeddings, probes of what embeddings encode, matched set, AUPRC, two-level bootstrap | 3.7, 3.11, 4.3, 4.4 | `round2_extra.py`, `source_split.py`, `round3_embed.py`, `round3b.py`, `matched_vs_source.py`, `matched_details.py` |
 | Further review analyses: primary comparisons with Holm correction and a permutation test of the both-genes-unseen subset (saved predictions); FusionPath-style labels under the published OR reading; data-source, formatting, wild-type-only and length baselines; panel baselines; matched-set redraws | 3.11, 4.2–4.5 | `round4_local.py`, `round4_cluster.py` |
 | Figure 2 data: real fusion protein architectures and the embedding map | 3.1 | `fig2_architectures.py`, `fig2_embedding_map.py` |
+| Equal-budget hyperparameter search for the primary comparisons; FusionPath-style labels under the OR reading with every record embedded (missing sequences embedded with `embed_any.py`) | 3.7, 4.3, 4.4 | `round4_tune.py`, `round4_orfull.py` |
+| Second review round: OR reading with normal-tissue records kept benign; paired permutation test of the both-genes-unseen subset | 4.3, 4.4 | `round5_orfix.py`, `round5_paired_perm.py` |
+| Second review round: translation attrition and transcript choice; Mitelman reference-size cut-off at 50, 100 and 500 cases; coverage of pair- and gene-resampled intervals in simulated data | 3.4, 3.5, 3.12, 4.4 | `round5_extra.py`, `round5_coverage.py` |
+| Retrospective triage test on OpenPBTA tumour fusion calls (Arriba, release v23): candidate selection, GENCODE v50 re-translation, classifiers trained without the driver pairs or genes, per-tumour ranking | 3.11, 4.6 | `triage_build.py`, `triage_translate.py`, `triage_score.py` |
+| Second triage cohort (CICERO calls of 80 paediatric tumours, hg19 lifted to GRCh38) and the paediatric panel at curated junctions (CIViC, CICERO-validated, OpenPBTA, most-reported) | 3.10, 3.11, 4.5, 4.6 | `liftover_chain.py`, `triage_ext.py`, `panel_junction.py` |
 | Paediatric known-driver challenge panel | 3.10, 4.5 | `make_rev_inputs.py`, `score_panel.py`, `score_panel_v2.py`, `fp_panel_rev.py`, `panel_pretrain_overlap.py`, `panel_partners.py`, `fusondb_paediatric_coverage.py` |
 | Gene-resampled intervals, length bins, provenance of reported numbers | 3.11 | `reanalysis.py`, `bootstrap_cis.py`, `reanalysis_length.py`, `provenance.py` |
 | Figures | — | `figures/make_figures.py`, `figures/tikz/Figure1.tex` |

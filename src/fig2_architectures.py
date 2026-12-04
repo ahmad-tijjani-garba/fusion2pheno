@@ -26,6 +26,7 @@ OUT = P / "results/round4"
 PF = F2P_CACHE / "pfam"
 K = 8
 EXPECT = {"ERC1::RET": "PK_Tyr_Ser-Thr", "NCOA4::RET": "PK_Tyr_Ser-Thr", "SEPTIN9::BCAS3": None, "EWSR1::FLI1": "Ets"}
+TYPE1_LENGTH = 498  # EWSR1 exon 7 (residues 1-264) joined to FLI1 exon 6: the canonical type 1 product
 
 
 def pfam(seqs):
@@ -121,8 +122,9 @@ for pair, cs in cands.items():
         a, b = covered_runs(c[1], hw), covered_runs(c[1], tw)
         return bool(a and b and a[0][0] <= 5 and b[-1][1] >= len(c[1]) - 5 and abs(a[0][1] - b[-1][0]) <= 1)
     good = [c for c in ok if clean(c)] or ok or cs
-    if pair == "EWSR1::FLI1":  # type 1 junction (EWSR1 exon 7 to FLI1 exon 6) at EWSR1 residue 264
-        good = sorted(good, key=lambda c: abs(covered_runs(c[1], hw)[0][1] - 264) if covered_runs(c[1], hw) else 9999)
+    if pair == "EWSR1::FLI1":  # type 1: EWSR1 residues 1-264 joined to FLI1 exon 6, a product of about 498 residues
+        good = sorted(good, key=lambda c: (abs(covered_runs(c[1], hw)[0][1] - 264) if covered_runs(c[1], hw) else 9999,
+                                           abs(len(c[1]) - TYPE1_LENGTH)))
     c = good[0]
     hr, tr = covered_runs(c[1], hw), covered_runs(c[1], tw)
     junction = hr[0][1] if hr and hr[0][0] <= 5 else None
