@@ -41,7 +41,10 @@ if "rating" in c and "confidence" not in c:
     c["confidence"] = c.rating.map({"HQ": "high", "LQ": "low"})
 if "reads" not in c:
     c["reads"] = np.nan
-c["hgene"] = c.hgene.map(BL.norm); c["tgene"] = c.tgene.map(BL.norm)
+raw_h, raw_t = c.hgene.astype(str), c.tgene.astype(str)
+c["hgene"] = c.hgene.astype(str).map(BL.norm); c["tgene"] = c.tgene.astype(str).map(BL.norm)
+ren = sorted({f"{a}->{b}" for a, b in zip(pd.concat([raw_h, raw_t]).str.upper(), pd.concat([c.hgene, c.tgene])) if a != b})
+print(f"symbols normalised to current HGNC: {ren}", flush=True)
 c["pair"] = c.hgene + "::" + c.tgene
 c["length"] = c.aa_full.str.len()
 c["log_len"] = np.log10(c.length)
@@ -57,6 +60,7 @@ role = {BL.norm(g) for g in pd.concat([roles.hgene[roles.hgene_role.notna()], ro
 c["role_h"] = c.hgene.isin(role).astype(float); c["role_t"] = c.tgene.isin(role).astype(float)
 drivers = c[c.is_driver]
 DRIVER_PAIRS = set(drivers.pair)
+DRIVER_PAIRS |= {"::".join(k.split("::")[::-1]) for k in DRIVER_PAIRS}  # reverse orientation removed from training too
 DRIVER_GENES = set(drivers.hgene) | set(drivers.tgene) | {"C11ORF95"}
 print(f"{c.tumor_id.nunique()} tumours, {len(c)} candidates; driver pairs {sorted(DRIVER_PAIRS)}", flush=True)
 
@@ -81,7 +85,8 @@ def cand_emb(tag):
 
 
 CE = {k: cand_emb(tag) for k, tag in T.TAGS.items()}
-scores = c[["tumor_id", "participant", "driver_group", "pair", "is_driver", "reads", "confidence", "length"]].copy()
+extra = [x for x in ["supported_by_WGS_somaticSV", "rating", "type"] if x in c.columns]
+scores = c[["tumor_id", "participant", "driver_group", "pair", "hgene", "tgene", "is_driver", "reads", "confidence", "length"] + extra].copy()
 
 # ------------------------------------------------------------------ gene-role-free labels
 s, emb = T.load()

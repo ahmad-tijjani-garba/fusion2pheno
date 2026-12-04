@@ -84,9 +84,22 @@ def need_embedding(df):
     return df[~df.sha1.isin(have)].drop_duplicates("sha1")
 
 
+def excel_symbol(x):
+    """Gene symbols that Excel turned into dates (e.g. SEPT9 -> 9-Sep -> 2020-09-09) back to current HGNC symbols."""
+    if type(x).__name__ in ("Timestamp", "datetime", "date", "datetime64"):
+        t = pd.Timestamp(x)
+        prefix = {9: "SEPTIN", 3: "MARCHF", 12: "DELEC"}.get(t.month)
+        return f"{prefix}{t.day}" if prefix else str(x)
+    return x
+
+
 def part_cicero():
     c = pd.read_excel(D / "13059_2020_2043_MOESM3_ESM.xlsx", sheet_name="80WGSsamples.CICERO_SV_compare")
     c = c.dropna(subset=["geneA", "geneB"]).copy()
+    fixed = int(c.geneA.map(lambda x: not isinstance(x, str)).sum() + c.geneB.map(lambda x: not isinstance(x, str)).sum())
+    c["geneA"] = c.geneA.map(excel_symbol).astype(str)
+    c["geneB"] = c.geneB.map(excel_symbol).astype(str)
+    print(f"gene symbols restored from Excel dates: {fixed}", flush=True)
     c["driver"] = c.in_driverfusion.eq("Y")
     out = []
     for r in c.itertuples(index=False):
@@ -98,6 +111,19 @@ def part_cicero():
     c[["frame", "aa_full", "head_tx", "tail_tx", "bp1_hg38", "bp2_hg38"]] = pd.DataFrame(out, index=c.index)
     print("CICERO calls by outcome:\n", c.frame.value_counts().to_string())
     print("drivers by outcome:\n", c[c.driver].drop_duplicates(["sample", "geneA", "geneB"]).frame.value_counts().to_string())
+    att = []  # attrition per tumour: why tumours drop out of the triage set
+    for t, q in c.groupby("sample"):
+        drv = q[q.driver].drop_duplicates(["geneA", "geneB"])
+        inf = q[q.frame == "in_frame"].drop_duplicates(["geneA", "geneB"])
+        att.append({"tumor_id": t, "flagged_drivers": len(drv), "driver_pairs": "; ".join(drv.geneA + "::" + drv.geneB),
+                    "driver_outcomes": "; ".join(drv.frame), "driver_in_frame": int((drv.frame == "in_frame").any()),
+                    "in_frame_candidates": len(inf)})
+    att = pd.DataFrame(att)
+    att["reason"] = np.where(att.flagged_drivers == 0, "no flagged driver",
+                             np.where(att.driver_in_frame == 0, "driver not translatable as an in-frame fusion protein",
+                                      np.where(att.in_frame_candidates < 2, "fewer than 2 in-frame candidates", "retained")))
+    att.to_csv(D / "cicero_attrition.csv", index=False)
+    print(att.reason.value_counts().to_string(), flush=True)
     ok = c[c.frame == "in_frame"].copy()
     ok["hgene"] = ok.geneA.map(norm); ok["tgene"] = ok.geneB.map(norm)
     ok["hq"] = ok.rating.eq("HQ").astype(int); ok["len"] = ok.aa_full.str.len()
