@@ -16,10 +16,10 @@ done
 echo "== mmseqs $(date)"
 cd $D/mmseqs && curl -sSL -o mmseqs-linux-avx2.tar.gz https://mmseqs.com/latest/mmseqs-linux-avx2.tar.gz && tar xzf mmseqs-linux-avx2.tar.gz && ./mmseqs/bin/mmseqs version && sha256sum mmseqs-linux-avx2.tar.gz > SHA256SUMS
 cat > $D/SOURCE.txt <<TXT
-Downloaded $(date -I) for the Fusion2Pheno revision (approved by the user 2026-11-17).
+Downloaded $(date -I) for Fusion2Pheno.
 hf_cache/: Hugging Face snapshots of Rostlab/prot_t5_xl_half_uniref50-enc, Rostlab/prot_bert, facebook/esm2_t36_3B_UR50D
 mmseqs/: MMseqs2 static Linux AVX2 binary from https://mmseqs.com/latest/mmseqs-linux-avx2.tar.gz
-Remove any of these once the revision results show it is not needed.
+Remove any of these that are not needed.
 TXT
 du -sh $D/hf_cache/hub/* $D/mmseqs 2>/dev/null
 echo DONE

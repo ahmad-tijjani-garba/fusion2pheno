@@ -1,4 +1,4 @@
-"""Round-5 review, further items (CPU only). Outputs in results/round5/.
+"""Translation attrition, cut-off and triage-related analyses (CPU only). Outputs in results/checks_triage/.
 
 attrition  Translation pipeline (translate_breakpoints.py, GRCh38 breakpoints, GENCODE v50): breakpoints per source
            (FusionPath, Singh et al.) at each stage (unique breakpoints; both ends on exon boundaries; in frame; >= 20
@@ -10,7 +10,7 @@ mitelman   Gene-role-free labels with the Mitelman reference-size cut-off at 50 
            Logistic regression (C chosen on validation, as in train_v2.py) for the shortcut features, data-source features,
            sequence origin, each embedding alone and with the shortcut features; pooled sources (seeds 42, 1-10) and single
            sources (seeds 42, 1-20); gene-resampled CIs.
-Usage: python round5_extra.py attrition | mitelman --cap 50|500 | readthrough --rt 100000|200000|500000
+Usage: python attrition_and_cutoffs.py attrition | mitelman --cap 50|500 | readthrough --rt 100000|200000|500000
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import argparse
@@ -25,7 +25,7 @@ P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reanalysis as RA  # noqa: E402
 
-OUT = P / "results/round5"
+OUT = P / "results/checks_triage"
 
 
 # ------------------------------------------------------------------ attrition

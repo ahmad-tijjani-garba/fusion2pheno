@@ -1,4 +1,4 @@
-"""External-review major revisions. CPU only.
+"""Matched set, AUPRC and two-level bootstrap. CPU only.
 
 Part A (comments 1-2, trains logistic regressions): a provenance- and layout-matched gene-role-free set.
   Read-through pairs removed; within strata of inter-chromosomal status x quartile of pair length x sequence origin
@@ -12,7 +12,7 @@ Part B (comment 7, no training): AUPRC (gene-resampled 95% CIs), prevalence and 
   sources.
 Part C (comment 4, no training): two-level bootstrap (gene assignments resampled with replacement, then genes) for
   the main comparisons, compared with the gene-only bootstrap used in the manuscript.
-Outputs in results/round3/: matched*.csv, metrics_auprc.csv, bootstrap_two_level.csv, round3b.md
+Outputs in results/checks_provenance/: matched*.csv, metrics_auprc.csv, bootstrap_two_level.csv, matched_set_auprc.md
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import json
@@ -32,10 +32,10 @@ import train_v2 as T  # noqa: E402
 import train_v2_checks as C  # noqa: E402
 
 QUICK = "--quick" in sys.argv
-OUT = P / ("results/round3_quick" if QUICK else "results/round3")
+OUT = P / ("results/checks_provenance_quick" if QUICK else "results/checks_provenance")
 OUT.mkdir(parents=True, exist_ok=True)
 B = 200 if QUICK else 1000
-md = ["# External review: matched set, AUPRC and two-level bootstrap\n"]
+md = ["# Matched set, AUPRC and two-level bootstrap\n"]
 
 
 # ------------------------------------------------------------------ helpers
@@ -253,7 +253,7 @@ def main():
     s = s.join(C.provenance(s, s), on=["pair", "sha1"])
     part_a(s, emb)
     parts_bc(s)
-    (OUT / "round3b.md").write_text("\n".join(md) + "\n")
+    (OUT / "matched_set_auprc.md").write_text("\n".join(md) + "\n")
     print("\n".join(md)[:6000])
     print(f"total {time.time() - t0:.0f}s")
 

@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_labels_v2 import norm  # noqa: E402
 
 OUT = P / "results/v2_strict"
-# revision: more embeddings (FusOn-pLM at native context, ESM-2 3B, ProtT5); override with F2P_TAGS="key=tag,..."
+# more embeddings (FusOn-pLM at native context, ESM-2 3B, ProtT5); override with F2P_TAGS="key=tag,..."
 TAGS = dict(kv.split("=") for kv in os.environ.get("F2P_TAGS", "esm2=esm2_650m,fuson=fuson_plm,fuson_native=fuson_plm_native,"
                                                     "esm2_3b=esm2_3b,prot_t5=prot_t5").split(","))
 SPLIT_MODE = os.environ.get("F2P_SPLIT", "gene")  # "gene" (default) or "family" (HGNC gene groups held out together)
@@ -89,7 +89,7 @@ def load():
         emb[k] = E[row.astype(int).to_numpy()]
     assert s.length.notna().all()
     s["log_len"] = np.log10(s.length.astype(float))
-    # revision: 3-mer composition baseline (sequence-only, no pLM)
+    # 3-mer composition baseline (sequence-only, no pLM)
     global KM
     import hashlib
     from sklearn.feature_extraction.text import CountVectorizer
@@ -269,7 +269,7 @@ def run(s, emb, subsets, seeds, mlp=True):
                 p, C = fit_logreg(F[0], ytr, wtr, F[1], va, F[2])
                 name = m if k is None else m.replace("plm", k) + ("_logreg" if m == "plm" else "")
                 preds.append(pair_scores(te, p).assign(subset=sub, seed=seed, model=name, C=C))
-            if KM is not None:  # revision: 3-mer composition baseline
+            if KM is not None:  # 3-mer composition baseline
                 p, C = fit_logreg(KM[tr.index.to_numpy()], ytr, wtr, KM[va.index.to_numpy()], va, KM[te.index.to_numpy()])
                 preds.append(pair_scores(te, p).assign(subset=sub, seed=seed, model="kmer3", C=C))
             if mlp:

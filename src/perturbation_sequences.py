@@ -1,4 +1,4 @@
-"""Round-7 review: sequence perturbations (Major 13) and Pfam domains for triage candidates and perturbed products.
+"""Sequence perturbations and Pfam domains for triage candidates and perturbed products.
 
 perturbgen  Targets: the 31 curated-junction panel isoforms and 300 gene-role-free pairs translated by our pipeline (150
             positive, 150 negative, one in-frame product each, seed 0). For each target: the original product; up to four
@@ -6,8 +6,8 @@ perturbgen  Targets: the 31 curated-junction panel isoforms and 300 gene-role-fr
             (10 residues each side) masked with X; the same window shuffled; and the head and tail fragments alone.
             Writes derived/perturb_meta.csv and data/triage/perturb_to_embed.fasta (sequences without embeddings).
 domains     Pfam-A (gathering thresholds, pyhmmer) on triage candidates (OpenPBTA, CICERO) and perturbed products.
-            Writes data/domains/r7_pfam_hits.csv.gz.
-Usage: python round7_seq.py perturbgen | domains
+            Writes data/domains/pfam_extended_hits.csv.gz.
+Usage: python perturbation_sequences.py perturbgen | domains
 """
 import gzip
 import hashlib
@@ -147,9 +147,9 @@ def part_domains():
                 for dom in hit.domains.included:
                     rows.append((txt(hit.name), acc.split(".")[0], name, dom.env_from, dom.env_to, round(dom.score, 1)))
     h = pd.DataFrame(rows, columns=["seq_sha1", "pfam_acc", "pfam_name", "env_from", "env_to", "score"])
-    out = P / "data/domains/r7_pfam_hits.csv.gz"
+    out = P / "data/domains/pfam_extended_hits.csv.gz"
     h.to_csv(out, index=False)
-    pd.DataFrame({"seq_sha1": list(seqs), "length": [len(v) for v in seqs.values()]}).to_csv(P / "data/domains/r7_pfam_scanned.csv", index=False)
+    pd.DataFrame({"seq_sha1": list(seqs), "length": [len(v) for v in seqs.values()]}).to_csv(P / "data/domains/pfam_extended_scanned.csv", index=False)
     print(f"{len(h)} domain hits on {h.seq_sha1.nunique()} of {len(seqs)} sequences, {time.time() - t0:.0f}s")
 
 

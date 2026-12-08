@@ -1,4 +1,4 @@
-"""Round-5 review: paired permutation test for the both-genes-unseen, no-read-through subset (gene-role-free labels).
+"""Paired permutation test for the both-genes-unseen, no-read-through subset (gene-role-free labels).
 
 Null hypothesis: adding an embedding to the shortcut features does not change the ranking, i.e. for every test pair
 the two models' scores are exchangeable. Each permutation swaps, independently for each test pair, the score of the
@@ -6,7 +6,7 @@ embedding + shortcut model with that of the shortcut model (both converted to wi
 match); the statistic is the mean over assignments of AUROC(embedding + shortcuts) - AUROC(shortcuts).
 10,000 permutations; one-sided p = (1 + #{null >= observed}) / (1 + 10,000). Assignments share negative pairs, so the
 p-values are approximate. Runs: first 11 assignments (main) and 50 (seeds50).
-Usage: python round5_paired_perm.py <manuscript results/rev1 dir> <out dir>
+Usage: python paired_permutation.py <results dir> <out dir>
 """
 import sys
 from pathlib import Path

@@ -101,7 +101,7 @@ def gene_bootstrap(pr, genes_of, sub, models, keep=None, B=1000, seed=0, both=Fa
     q = pr[pr.subset == sub]
     if keep is not None:
         q = q[q.pair.isin(keep)]
-    if both:  # revision: only test pairs whose two genes are both unseen in that assignment
+    if both:  # only test pairs whose two genes are both unseen in that assignment
         q = q[q.both_unseen.astype(bool)]
     genes = sorted({g for hg in genes_of.values() for g in hg})
     gi = {g: i for i, g in enumerate(genes)}

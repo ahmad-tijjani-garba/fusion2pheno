@@ -1,4 +1,4 @@
-"""Revision inputs: panel isoforms with the fixed parser (FASTA + table) and MANE wild-type proteins (FASTA)."""
+"""Inputs: panel isoforms with the fixed parser (FASTA + table) and MANE wild-type proteins (FASTA)."""
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import hashlib
 import sys

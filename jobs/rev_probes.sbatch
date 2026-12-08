@@ -6,7 +6,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --output=logs/%x_%j.out
 # Partitions, GPUs and resources are those of the cluster used for the paper; adapt them to yours.
-# revision runs.
+# analysis runs.
 set -euo pipefail
 cd ${F2P_ROOT:?set F2P_ROOT}/src
 source ${F2P_VENV:-${F2P_ROOT}/.venv}/bin/activate

@@ -1,4 +1,4 @@
-"""Revision: stronger probes of ESM-2 650M on the gene-role-free labels.
+"""Stronger probes of ESM-2 650M on the gene-role-free labels.
 
 attn : light-attention head (Staerk et al. style) over frozen per-residue embeddings (1,022-residue windows, averaged
        per residue), instead of mean pooling. Conv1d(1280 -> 2x256, k=9) gives values and attention logits; softmax
@@ -293,7 +293,7 @@ def main():
     pr.to_csv(OUT / f"predictions_{a.run_name}.csv.gz", index=False)
     ps = T.per_seed(pr)
     ps.to_csv(OUT / f"metrics_per_seed_{a.run_name}.csv", index=False)
-    (OUT / f"summary_{a.run_name}.md").write_text("# Stronger probes of ESM-2 650M (revision)\n\n"
+    (OUT / f"summary_{a.run_name}.md").write_text("# Stronger probes of ESM-2 650M\n\n"
                                     + ps.groupby(["subset", "model"]).auroc.agg(["mean", "std", "count"]).round(3).to_markdown() + "\n")
     print((OUT / f"summary_{a.run_name}.md").read_text())
     print(f"total {time.time() - t0:.0f}s")

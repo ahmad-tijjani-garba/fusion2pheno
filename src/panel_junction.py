@@ -1,7 +1,7 @@
-"""Round-5 (R2 M6): the paediatric panel scored at one clinically curated junction per fusion instead of every database
+"""The paediatric panel scored at one clinically curated junction per fusion instead of every database
 isoform. Runs the unchanged panel scorers (fp_panel_rev.py: FusionPath-style labels; score_panel_v2.py: gene-role-free
 labels) with derived/panel_junction_isoforms.{csv,fasta} (built by triage_ext.py junctions) as the panel.
-Outputs: results/round5/panel_junction_fp/ and results/round5/panel_junction_v2/
+Outputs: results/checks_triage/panel_junction_fp/ and results/checks_triage/panel_junction_v2/
 Usage: python panel_junction.py fp | v2
 """
 import builtins
@@ -19,7 +19,7 @@ from build_labels_v2 import norm, pkey  # noqa: E402
 
 MODE = sys.argv[1]
 if MODE.endswith("_pass"):
-    # round 7 (Major 9): tumour passenger candidates (non-driver, two different genes) of the triage cohorts as an
+    # tumour passenger candidates (non-driver, two different genes) of the triage cohorts as an
     # independent negative set; each candidate is its own "fusion", so its called share is a false-positive rate
     parts = []
     for f, coh in (("triage_proteins.csv.gz", "OpenPBTA"), ("cicero_proteins.csv.gz", "CICERO")):
@@ -63,7 +63,7 @@ def lookup(tag, sha1s):
 
 if MODE in ("fp", "fp_pass"):
     import fp_panel_rev as F
-    F.OUT = P / ("results/round7/panel_pass_fp" if MODE == "fp_pass" else "results/round5/panel_junction_fp")
+    F.OUT = P / ("results/audit/panel_pass_fp" if MODE == "fp_pass" else "results/checks_triage/panel_junction_fp")
     csv_orig, open_orig = pd.read_csv, builtins.open
 
     def read_csv(path, *a, **k):
@@ -82,7 +82,7 @@ if MODE in ("fp", "fp_pass"):
 else:
     import score_panel_v2 as S
     import train_v2 as T
-    S.OUT = P / ("results/round7/panel_pass_v2" if MODE == "v2_pass" else "results/round5/panel_junction_v2")
+    S.OUT = P / ("results/audit/panel_pass_v2" if MODE == "v2_pass" else "results/checks_triage/panel_junction_v2")
 
     def panel_isoforms():
         ps = J[["fusion", "disease", "hgene", "tgene", "aa_seq", "sha1", "length"]].copy().reset_index(drop=True)

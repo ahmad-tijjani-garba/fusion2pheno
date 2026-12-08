@@ -1,4 +1,4 @@
-"""Performance by protein length (reviewer M8): AUROC within length bins, gene-resampled 95% CIs, from saved predictions.
+"""Performance by protein length: AUROC within length bins, gene-resampled 95% CIs, from saved predictions.
 
 FusionPath-style labels: held-out genes (10 assignments), records binned by fusion-protein length.
 Gene-role-free labels: held-out genes (11 assignments, all sources), pairs binned by the median length of their sequences.

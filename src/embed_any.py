@@ -1,4 +1,4 @@
-"""Revision: frozen mean-pooled embeddings for any supported pLM (inference only).
+"""Frozen mean-pooled embeddings for any supported pLM (inference only).
 
 Model families: esm (ESM-2, FusOn-pLM; AutoModel), t5 (ProtT5 encoder; residues space-separated, U/Z/O/B -> X),
 bert (ProtBERT; residues space-separated, U/Z/O/B -> X). Last hidden layer; special tokens excluded from the mean.

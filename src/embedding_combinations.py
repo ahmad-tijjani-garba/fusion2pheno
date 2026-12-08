@@ -1,4 +1,4 @@
-"""Round-3 review items 3 and 4. Logistic regression only; CPU.
+"""What embeddings add to the shortcut features and what they encode. Logistic regression only; CPU.
 
 Item 3, a more sensitive test of what embeddings add to the shortcut features (gene-role-free labels):
   <k>_pca32+shortcuts  embedding reduced to 32 principal components (fitted on the training sequences) + shortcut features
@@ -10,7 +10,7 @@ Item 4, what frozen embeddings encode on held-out genes (AB_all, seeds 42 and 1-
   ESM-2 or FusOn-pLM embeddings predicting long protein (above the median length), read-through, inter-chromosomal,
   any partner with an oncogene/tumour-suppressor role, our translation (vs database sequence), and the label itself.
   Scored per test sequence; gene-resampled 95% CIs.
-Outputs in results/round3/: embed_add.csv, embed_probes.csv, round3_embed.md (+ predictions)
+Outputs in results/checks_provenance/: embed_add.csv, embed_probes.csv, embedding_combinations.md (+ predictions)
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -30,7 +30,7 @@ import train_v2_checks as C  # noqa: E402
 import train_v2_matched as M  # noqa: E402
 
 QUICK = "--quick" in sys.argv
-OUT = P / ("results/round3_quick" if QUICK else "results/round3")
+OUT = P / ("results/checks_provenance_quick" if QUICK else "results/checks_provenance")
 OUT.mkdir(parents=True, exist_ok=True)
 KEYS = ["esm2", "fuson"]
 
@@ -132,7 +132,7 @@ def main():
     allpairs = s.drop_duplicates("pair")[["pair", "hgene", "tgene"]]
     genes = sorted(set(s.hgene) | set(s.tgene))
     genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
-    md = ["# Round 3: what embeddings add and encode\n"]
+    md = ["# What embeddings add and encode\n"]
 
     # item 3
     preds = []
@@ -177,7 +177,7 @@ def main():
     md += ["## Item 4: probes on held-out genes (per test sequence)", "",
            probes[["target", "kind", "name", "AUROC", "ci_lo", "ci_hi", "wins", "positive_share_all_sequences"]]
            .round(3).to_markdown(index=False), ""]
-    (OUT / "round3_embed.md").write_text("\n".join(md) + "\n")
+    (OUT / "embedding_combinations.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
     print(f"total {time.time() - t0:.0f}s")
 

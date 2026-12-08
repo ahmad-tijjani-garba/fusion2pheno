@@ -1,4 +1,4 @@
-"""Round-4 review analyses on saved predictions (no training): A1 and A4 of peer_review/round4_aiim/meta_review.md.
+"""Analyses on saved predictions (no training).
 
 A1  FusionPath-style labels, genes held out (10 assignments): every pLM MLP against gene names, 3-mer composition
     and homology (4 x 3 = 12 primary comparisons), gene-resampled 95% CIs (reanalysis.gene_boot, B = 1000, seed 0),
@@ -9,7 +9,7 @@ A4  Gene-role-free labels, pairs with both genes unseen and no read-through tran
       undefined and the draw averages over the remaining assignments; reanalysis.gene_boot);
     - a label-permutation test within assignments (labels permuted among each assignment's test pairs, keeping the
       number of positives; 2,000 permutations), for 11 (main) and 50 (seeds50) assignments.
-Usage: python round4_local.py <manuscript results/rev1 dir> <out dir>
+Usage: python primary_family_tests.py <results dir> <out dir>
 """
 import sys
 from pathlib import Path

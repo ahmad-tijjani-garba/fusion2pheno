@@ -1,10 +1,10 @@
-"""Round-4 review (A9): equal-budget hyperparameter search for the primary comparisons. Training on CPU.
+"""Equal-budget hyperparameter search for the primary comparisons. Training on CPU.
 
 Every arm gets the same budget, chosen on validation AUROC within each gene assignment:
   logistic regression: C in {1e-4, 1e-3, 1e-2, 0.1, 1, 10, 100}
   MLP (one hidden layer, ReLU): width {256, 512} x dropout {0.2, 0.5} x weight decay {1e-4, 1e-2}, AdamW lr 1e-3,
        early stopping as in the original code; the selected configuration is then refitted with 3 seeds/initialisations.
-Parts (python round4_tune.py <part> [--splits ...] [--subsets ...] --run-name x):
+Parts (python equal_budget_tuning.py <part> [--splits ...] [--subsets ...] --run-name x):
   fp      FusionPath-style labels as published, genes held out (assignments 1-10 of fp_benchmark_rev.py): tuned LR for
           gene names, 3-mer composition, ESM-2 650M, ESM-2 3B, ProtT5-XL, FusOn-pLM and the FusionPath-like features;
           tuned MLP for the four pLMs and the FusionPath-like features. Homology has no hyperparameter (saved scores).
@@ -14,7 +14,7 @@ Parts (python round4_tune.py <part> [--splits ...] [--subsets ...] --run-name x)
           family (LR or MLP) chosen on validation ("sel"); pooled sources (AB_all, AB_nonRT; seeds 42, 1-10) and single
           sources (A_fusionpath, fusiongdb2, fusionpath_db, fuson_db; seeds 42, 1-20), as in the manuscript.
   v2boot  gene-resampled CIs for embedding + shortcuts against shortcuts, per subset and family.
-Outputs: results/round4/tune_*.csv
+Outputs: results/checks_baselines/tune_*.csv
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import argparse
@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fp_benchmark_rev as B  # noqa: E402
 import reanalysis as RA  # noqa: E402
 
-OUT = P / "results/round4"
+OUT = P / "results/checks_baselines"
 TAGS5 = ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]
 PLMS = ["esm2_650m", "esm2_3b", "prot_t5", "fuson_plm"]
 GRID_C = [1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0]

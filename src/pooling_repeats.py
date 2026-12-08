@@ -47,7 +47,7 @@ def part_a(d, pools):
 def part_b(d, pools):
     panel_pairs = {(hh, tt) for h, t, _ in PANEL for hh in names(h) for tt in names(t)}
     d = d[[(h, t) not in panel_pairs for h, t in zip(d.hgene, d.tgene)]]
-    # revision: first-run 46-fusion isoform list; pooled embeddings exist only for these isoforms
+    # first-run 46-fusion isoform list; pooled embeddings exist only for these isoforms
     prev = pd.read_csv(F2P_ROOT / "results/panel_scores.csv")[["fusion", "sha1"]]
     pairs = (d.hgene + "::" + d.tgene)
     upairs = pairs.unique()

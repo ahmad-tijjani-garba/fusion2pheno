@@ -1,4 +1,4 @@
-"""Round-7 review (Major 8.1): coverage of interval methods when the models are RETRAINED in every gene assignment,
+"""Coverage of interval methods when the models are RETRAINED in every gene assignment,
 across gene-frequency structures, class imbalance and a null-effect scenario.
 
 Generative model (one dataset): G genes, each with latent effect z_g ~ N(0,1) and an 8-dimensional feature vector
@@ -16,7 +16,7 @@ both genes in test), statistic = mean over assignments of the AUROC difference. 
   two_level  assignments resampled with replacement, then genes (models fixed);
   nb         corrected resampled t interval (Nadeau and Bengio) over assignments, test/train gene ratio.
 Coverage over datasets, mean width, and the Monte Carlo SE of coverage.
-Usage: python round7_coverage.py <out dir> [n_sims] [n_boot]
+Usage: python coverage_retrained.py <out dir> [n_sims] [n_boot]
 """
 import sys
 import time

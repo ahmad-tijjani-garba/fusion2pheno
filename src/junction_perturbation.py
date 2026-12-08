@@ -1,13 +1,13 @@
-"""Round-7 review (Major 13): does a classifier on a fusion-protein embedding respond to the fusion itself?
+"""Does a classifier on a fusion-protein embedding respond to the fusion itself?
 
-Uses the perturbations from round7_seq.py (derived/perturb_meta.csv) embedded with ESM-2 650M and FusOn-pLM
+Uses the perturbations from perturbation_sequences.py (derived/perturb_meta.csv) embedded with ESM-2 650M and FusOn-pLM
 (data/embeddings/<tag>_pert). Classifiers: logistic regression on the embedding alone, trained once on all gene-role-free
 labelled sequences (C = 0.1) and once on all FusionPath-style labelled records (class-balanced, C = 0.1), in both cases
 with every pair of a perturbation target removed from training. For each target: classifier score and cosine similarity
 to the original for alternative breakpoints, a masked or shuffled junction window, the head and tail fragments alone, and
 the length-weighted mean of the two fragment embeddings ("pooled fragments", which keeps partner content but removes
 the joined context). Alternative breakpoints are also classified by whether they keep the Pfam domains of the original
-product. Outputs: results/round7/perturb_scores.csv, perturb_summary.csv
+product. Outputs: results/audit/perturb_scores.csv, perturb_summary.csv
 """
 import hashlib
 import os
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from f2p_root import F2P_CACHE, F2P_ROOT, MMSEQS  # noqa: E402,F401
 
 P = F2P_ROOT
-OUT = P / "results/round7"
+OUT = P / "results/audit"
 SUFFIX = os.environ.get("F2P_PERT_SUFFIX", "_pert")  # _pertg: the GPU (float16) embeddings
 
 
@@ -82,7 +82,7 @@ def main():
         rows.append(pd.concat([m, pd.DataFrame(pooled)], ignore_index=True))
     R = pd.concat(rows, ignore_index=True)
     # domain retention of alternative breakpoints
-    hits = pd.read_csv(P / "data/domains/r7_pfam_hits.csv.gz")
+    hits = pd.read_csv(P / "data/domains/pfam_extended_hits.csv.gz")
     dom = hits.groupby("seq_sha1").pfam_name.apply(lambda x: frozenset(x))
     R["domains"] = R.sha1.map(dom)
     orig_dom = R[R.kind == "original"].drop_duplicates("target").set_index("target").domains

@@ -1,4 +1,4 @@
-"""Pfam domain calls (HMMER via pyhmmer, Pfam-A 39.0, gathering thresholds) for every sequence the revision needs:
+"""Pfam domain calls (HMMER via pyhmmer, Pfam-A 39.0, gathering thresholds) for every sequence the analyses need:
 FusionPath-style labelled fusion sequences (as published), gene-role-free sequences, and MANE wild-type partner proteins.
 Stands in for FusionPath's InterProScan step (Pfam member only). Outputs data/domains/{pfam_hits.csv.gz (seq_sha1, set, pfam_acc, pfam_name, env_from, env_to, score),
 pfam_scanned.csv (seq_sha1, set, length)}.

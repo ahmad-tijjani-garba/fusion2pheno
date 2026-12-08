@@ -1,6 +1,6 @@
-"""Round-6 review: triage metrics from the saved per-candidate scores (no training).
+"""Triage metrics from the saved per-candidate scores (no training).
 
-Inputs   results/round5/triage_scores.csv.gz (OpenPBTA) and cicero_scores.csv.gz (CICERO), written by triage_score.py.
+Inputs   results/checks_triage/triage_scores.csv.gz (OpenPBTA) and cicero_scores.csv.gz (CICERO), written by triage_score.py.
 Primary  candidates with two different genes only (same-gene calls, which are back-splice or duplication-type junctions
          and never drivers, removed); tumours with a driver and >= 2 remaining candidates; top-1 = expected credit under
          random tie-breaking (drivers in the top tie group / size of that group), so that ties are treated as the chance
@@ -14,7 +14,7 @@ Weighting and intervals  specimen-weighted per cohort; per driver pair; driver-w
 Family   each single-pLM classifier (gene-role-free and FusionPath-style, driver genes unseen) against the gene-annotation
          flags, per cohort; two-sided bootstrap p (two-stage), Holm-adjusted over the family; exact sign-flip test over
          driver pairs.
-Outputs  triage_r6_summary.csv, triage_r6_per_driver.csv, triage_r6_family.csv, triage_r6_per_tumour.csv in the output dir.
+Outputs  triage_metrics_summary.csv, triage_metrics_per_driver.csv, triage_metrics_family.csv, triage_metrics_per_tumour.csv in the output dir.
 Usage: python triage_metrics.py <dir with the two score files> [out dir]
 """
 import itertools
@@ -158,10 +158,10 @@ for k, i in enumerate(order):
     run = max(run, min(1.0, (m_ - k) * fam.p_boot.iloc[i])); adj[i] = run
 fam["p_holm"] = adj
 OUT.mkdir(parents=True, exist_ok=True)
-pd.DataFrame(summ).to_csv(OUT / "triage_r6_summary.csv", index=False)
-pd.concat(perdrv).to_csv(OUT / "triage_r6_per_driver.csv", index=False)
-fam.to_csv(OUT / "triage_r6_family.csv", index=False)
-pd.concat(keep_pt).to_csv(OUT / "triage_r6_per_tumour.csv", index=False)
+pd.DataFrame(summ).to_csv(OUT / "triage_metrics_summary.csv", index=False)
+pd.concat(perdrv).to_csv(OUT / "triage_metrics_per_driver.csv", index=False)
+fam.to_csv(OUT / "triage_metrics_family.csv", index=False)
+pd.concat(keep_pt).to_csv(OUT / "triage_metrics_per_tumour.csv", index=False)
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 300)
 sm = pd.DataFrame(summ)
 v = sm[(sm.metric == "top1") & sm.model.str.contains("genes_unseen|conf_num|length|dna_support|reads|chance", regex=True)]

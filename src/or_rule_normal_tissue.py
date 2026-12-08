@@ -1,11 +1,11 @@
-"""Round-5 review: OR reading of FusionPath's criteria with the benign normal-tissue rule applied case-insensitively.
+"""OR reading of FusionPath's criteria with the benign normal-tissue rule applied case-insensitively.
 
-round4_orfull.py relabelled every 'Uncertain' record as pathogenic, including 1,489 normal-tissue ('Non-Cancer')
+or_rule_full.py relabelled every 'Uncertain' record as pathogenic, including 1,489 normal-tissue ('Non-Cancer')
 records that the released code leaves uncertain only because its benign rule compares an upper-cased status with
 'Non-Cancer'. Here a record is benign if the released code labels it benign or its tissue is Non-Cancer (any case),
 and pathogenic otherwise (the OR reading). Every record embedded (<tag>, <tag>_v2new, <tag>_or).
-Usage: python round5_orfix.py orrule --splits ... --run-name x | orboot | panel --labelset or_rule
-Outputs: results/round5/orfix/
+Usage: python or_rule_normal_tissue.py orrule --splits ... --run-name x | orboot | panel --labelset or_rule
+Outputs: results/checks_triage/orfix/
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -17,13 +17,13 @@ import pandas as pd
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fp_benchmark_rev as B  # noqa: E402
-import round4_cluster as R4  # noqa: E402
-import round4_orfull as RF  # noqa: E402  (sets B.load_emb to read every embedding folder)
+import baselines_extended as BX  # noqa: E402
+import or_rule_full as RF  # noqa: E402  (sets B.load_emb to read every embedding folder)
 from build_labels_v2 import norm  # noqa: E402
 
 
 def load_or_fixed():
-    d = pd.read_csv(R4.MERGED, low_memory=False,
+    d = pd.read_csv(BX.MERGED, low_memory=False,
                     usecols=["hgene", "tgene", "hgene_role", "tgene_role", "aa_seq", "cancer_label", "cancer"])
     d["row_id"] = np.arange(len(d))
     d = d.set_index("row_id")
@@ -48,8 +48,8 @@ def load_or_fixed():
     return d
 
 
-R4.load_or = load_or_fixed
-R4.OUT = P / "results/round5/orfix"
+BX.load_or = load_or_fixed
+BX.OUT = P / "results/checks_triage/orfix"
 
 if __name__ == "__main__":
-    R4.main()
+    BX.main()

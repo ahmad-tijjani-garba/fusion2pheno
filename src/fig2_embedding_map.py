@@ -1,4 +1,4 @@
-"""Figure 2B data: embedding map of the gene-role-free sequences. CPU only; writes results/round4/fig2_embedding_map.csv.
+"""Figure 2B data: embedding map of the gene-role-free sequences. CPU only; writes results/checks_baselines/fig2_embedding_map.csv.
 
 ESM-2 650M mean embeddings of every gene-role-free sequence (train_v2.load), PCA to 50 dimensions, then t-SNE
 (perplexity 30, PCA initialisation, random_state 0); also the first two principal components.
@@ -15,7 +15,7 @@ from sklearn.manifold import TSNE
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-OUT = P / "results/round4"
+OUT = P / "results/checks_baselines"
 
 import train_v2 as T  # noqa: E402
 import train_v2_checks as Ck  # noqa: E402

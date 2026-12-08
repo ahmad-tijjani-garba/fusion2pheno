@@ -53,7 +53,7 @@ def load_rows(labelset):
     d["sha1"] = [hashlib.sha1(norm_seq(s).encode()).hexdigest() if pd.notna(s) else None for s in d.aa_seq]
     for c in ["hgene", "tgene"]:
         d[c] = d[c].fillna("?").astype(str).str.upper()
-    # revision: HGNC-normalised symbols (MLL -> KMT2A etc.) so a gene cannot cross splits under two names
+    # HGNC-normalised symbols (MLL -> KMT2A etc.) so a gene cannot cross splits under two names
     from build_labels_v2 import norm
     d["hgene"] = d.hgene.map(norm)
     d["tgene"] = d.tgene.map(norm)

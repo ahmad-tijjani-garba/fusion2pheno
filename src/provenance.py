@@ -1,4 +1,4 @@
-"""Revision: provenance for numbers the reviewers could not find in any result file (read-only analysis).
+"""Provenance of numbers reported in the text that are not in a single result file (read-only analysis).
 
 Writes results/provenance.md and results/provenance.csv with, for each number, its value and how it was computed:
   125-gene role list; normal-tissue records missing from the rebuild; 21,065 cases in the largest Mitelman reference;

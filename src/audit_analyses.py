@@ -1,26 +1,26 @@
-"""Round-7 review analyses (approved 2026-12-08). Outputs in results/round7/.
+"""Audit analyses. Outputs in results/audit/.
 
-scen_fp     Major 5: one design for both label sets. Genes (or HGNC families) assigned 70/15/15 per seed; models trained on
+scen_fp     one design for both label sets. Genes (or HGNC families) assigned 70/15/15 per seed; models trained on
             records whose genes are both in the training set, with 15% of those pairs held out; tested on C1 (held-out
             pairs, both genes seen), C2a (head unseen, tail seen), C2b (head seen, tail unseen), C3 (both unseen) and, with
             families held out, C4 (both families unseen). Also random rows, full and size-matched to the gene-disjoint
             training set. FusionPath-style labels; logistic regression (C = 1 for gene names, roles, 3-mers, length and
             physicochemical features; C = 0.1 for embeddings); record- and pair-level metrics; gene-resampled CIs.
 scen_grf    The same design for gene-role-free labels (pair-level; logistic regression with C chosen on validation pairs).
-physfp      Major 6: physicochemical/disorder baseline on the exact FusionPath-style held-out-gene splits, and the primary
+physfp      physicochemical/disorder baseline on the exact FusionPath-style held-out-gene splits, and the primary
             family of pLM MLPs against 3-mer composition, homology, physicochemical/disorder features and wild-type partner
             embeddings (Holm), from the saved predictions.
-matched2    Major 3: matched set; provenance-adjusted baseline (shortcut + data-source features) against the same plus each
+matched2    matched set; provenance-adjusted baseline (shortcut + data-source features) against the same plus each
             embedding, plus 32 principal components, and stacked.
-concordant  Major 4: gene-role-free analyses repeated on concordant, high-confidence translations only, and on breakpoints
+concordant  gene-role-free analyses repeated on concordant, high-confidence translations only, and on breakpoints
             with a single in-frame product.
-attrition2  Major 4: coordinate and strand diagnostics, reasons for attrition by source and label, gene-identity
+attrition2  coordinate and strand diagnostics, reasons for attrition by source and label, gene-identity
             disagreements, and a verification set against FusionPath's own sequences.
-exposure    Major 7: FusOn-pLM pretraining exposure (exact sequence, homologue by MMseqs2, gene pair, 50-residue partner
+exposure    FusOn-pLM pretraining exposure (exact sequence, homologue by MMseqs2, gene pair, 50-residue partner
             fragment, junction window) of panel isoforms, triage candidates and gene-role-free sequences.
-subsetstats Major 8.3: both-genes-unseen subset with a fixed eligible set (assignments with >= 3 negatives) and pooled
+subsetstats both-genes-unseen subset with a fixed eligible set (assignments with >= 3 negatives) and pooled
             (micro-averaged) AUROC, gene-resampled.
-Usage: python round7_bench.py <part> [--seeds 1 2 ...]
+Usage: python audit_analyses.py <part> [--seeds 1 2 ...]
 """
 import argparse
 import hashlib
@@ -44,7 +44,7 @@ P = F2P_ROOT
 import physchem as PC  # noqa: E402
 import reanalysis as RA  # noqa: E402
 
-OUT = P / "results/round7"
+OUT = P / "results/audit"
 OUT.mkdir(parents=True, exist_ok=True)
 sha = lambda s: hashlib.sha1(s.encode()).hexdigest()  # noqa: E731
 TAGS_FP = ["esm2_650m", "prot_t5", "fuson_plm"]
@@ -336,7 +336,7 @@ def part_physfp(a):
     phys = pd.concat(preds); phys.to_csv(OUT / "physfp_predictions.csv.gz", index=False)
     main = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))])
     main = main[(main.labelset == "as_published") & main.split.str.startswith("genes_held_out")]
-    wt = pd.read_csv(P / "results/round4/fpextra_predictions.csv.gz")
+    wt = pd.read_csv(P / "results/checks_baselines/fpextra_predictions.csv.gz")
     wt = wt[(wt.labelset == "as_published") & (wt.model == "wt_only/mlp")]
     allp = pd.concat([main, wt, phys], ignore_index=True)
     plm = ["esm2_650m/mlp", "esm2_3b/mlp", "prot_t5/mlp", "fuson_plm/mlp"]

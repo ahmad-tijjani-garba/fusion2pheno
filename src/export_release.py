@@ -1,4 +1,4 @@
-"""Release v1.0 data products (round-7 review: derived labels, split manifests, predictions, model versions).
+"""Release v1.0 data products (derived labels, split manifests, predictions, model versions).
 
 Writes release/ under the project root:
   labels/fusionpath_style_labels.csv.gz        reconstructed FusionPath-style records: genes (raw and HGNC-normalised),
@@ -14,7 +14,7 @@ Writes release/ under the project root:
                                                of every model in the main, scenario, matched and concordant analyses
   models/model_snapshots.csv                   Hugging Face model identifiers and snapshot hashes
   MANIFEST.csv                                 path, description, rows, bytes and SHA-256 of every file
-Usage: python round7_release.py   (F2P_ROOT = project root; HF_HUB_CACHE dirs searched for snapshots)
+Usage: python export_release.py   (F2P_ROOT = project root; HF_HUB_CACHE dirs searched for snapshots)
 """
 import hashlib
 import os
@@ -84,17 +84,17 @@ def main():
         "results/fp_rev/predictions_C.csv.gz": "FusionPath-style: held-out genes, assignments 5-7",
         "results/fp_rev/predictions_D.csv.gz": "FusionPath-style: held-out genes, assignments 8-10",
         "results/fp_rev/predictions_E.csv.gz": "FusionPath-style, case-insensitive benign rule: all splits",
-        "results/round7/physfp_predictions.csv.gz": "FusionPath-style: physicochemical baseline, held-out genes",
+        "results/audit/physfp_predictions.csv.gz": "FusionPath-style: physicochemical baseline, held-out genes",
         "results/v2_rev/main/predictions.csv.gz": "Gene-role-free: pooled and single sources, 11 assignments",
         "results/v2_rev/seeds50/predictions.csv.gz": "Gene-role-free: pooled sources, 50 assignments",
         "results/v2_rev/family/predictions.csv.gz": "Gene-role-free: gene families held out",
         "results/v2_rev/matched/predictions.csv.gz": "Gene-role-free: provenance- and layout-matched set",
-        "results/round7/matched2_predictions.csv.gz": "Gene-role-free: provenance-adjusted matched set (concatenated, PCA, stacked)",
-        "results/round7/concordant_predictions.csv.gz": "Gene-role-free: concordant translations",
-        "results/round7/scen_grf_predictions_1_2_3_4_5_6_7_8_9_10.csv.gz": "Gene-role-free: generalisation scenarios C1-C4",
+        "results/audit/matched2_predictions.csv.gz": "Gene-role-free: provenance-adjusted matched set (concatenated, PCA, stacked)",
+        "results/audit/concordant_predictions.csv.gz": "Gene-role-free: concordant translations",
+        "results/audit/scen_grf_predictions_1_2_3_4_5_6_7_8_9_10.csv.gz": "Gene-role-free: generalisation scenarios C1-C4",
     }
     for k in (1, 3, 5, 7, 9):
-        pred[f"results/round7/scen_fp_predictions_{k}_{k + 1}.csv.gz"] = f"FusionPath-style: generalisation scenarios C1-C4, assignments {k}-{k + 1}"
+        pred[f"results/audit/scen_fp_predictions_{k}_{k + 1}.csv.gz"] = f"FusionPath-style: generalisation scenarios C1-C4, assignments {k}-{k + 1}"
     for src, text in pred.items():
         f = P / src
         if not f.exists():

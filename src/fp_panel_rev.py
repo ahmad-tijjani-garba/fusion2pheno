@@ -1,4 +1,4 @@
-"""Revision: paediatric panel scored by models trained on FusionPath-style labels (as published, HGNC-normalised).
+"""Paediatric panel scored by models trained on FusionPath-style labels (as published, HGNC-normalised).
 
 Replaces score_panel.py (single calibration) and the mean-pooling part of pooling_repeats.py:
   * 47 panel fusions (parser fixed: comma-separated FusOn-DB names, case-insensitive synonyms);
@@ -134,7 +134,7 @@ def main():
     tab = tab.join(cb.groupby("model")[["cal_auroc", "panel_vs_cal_benign_auroc", "isoforms_at_threshold"]].mean())
     n_f, n_long = fus.fusion.nunique(), fus.drop_duplicates("fusion").median_len.gt(1500).sum()
     (OUT / "summary.md").write_text(
-        f"# Paediatric panel, FusionPath-style labels (revision)\n\n{n_f} fusions ({n_long} longer than 1,500 aa), "
+        f"# Paediatric panel, FusionPath-style labels\n\n{n_f} fusions ({n_long} longer than 1,500 aa), "
         f"{iso.sha1.nunique()} isoforms; 5 calibration repeats; strict threshold.\n\n" + tab.round(3).to_markdown() + "\n")
     print((OUT / "summary.md").read_text())
     print(f"total {time.time() - t0:.0f}s")

@@ -1,4 +1,4 @@
-"""Revision re-analysis of saved predictions (no training). Vectorised gene-level bootstrap.
+"""Re-analysis of saved predictions (no training). Vectorised gene-level bootstrap.
 
 Gene bootstrap: genes are drawn with replacement over the whole gene set (B draws); a test pair's weight is the
 product of its two genes' counts; the same draw is applied to every gene assignment, and the AUROC is averaged

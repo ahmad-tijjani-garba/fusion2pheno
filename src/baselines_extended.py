@@ -1,20 +1,20 @@
-"""Round-4 review analyses (peer_review/round4_aiim/meta_review.md, A2, A3, A5, A6, A7). CPU only.
+"""Extended baseline analyses. CPU only.
 
-Parts (python round4_cluster.py <part> [options]); outputs in results/round4/:
+Parts (python baselines_extended.py <part> [options]); outputs in results/checks_baselines/:
   fpextra   FusionPath-style labels as published, genes held out (the 10 assignments of fp_benchmark_rev.py):
             A6 data-source baselines (one-hot primary source database; + tissue/TCGA project), A7 wild-type-only
             model (ProtBERT embeddings of the wild-type head and tail proteins + missing flags, no fusion embedding;
             MLP and LR), and log length. Gene-resampled CIs with the saved fp_rev predictions.
-  orrule    A2: FusionPath-style labels under the published OR reading of the criteria (records that the released
+  orrule    FusionPath-style labels under the published OR reading of the criteria (records that the released
             code leaves 'Uncertain' become pathogenic: a cancer-derived record with a partner that has a role or is
             in ClinGen or CIViC). Genes held out; --splits to run chunks; 'orboot' merges chunks and bootstraps.
   panel     A5 (and A2): panel scored by models trained on FusionPath-style labels (--labelset as_published|or_rule),
             5 calibration repeats as in fp_panel_rev.py, with length, length + gene role and shortcut baselines
             (length + gene role + gene names; panel isoforms have no coordinates, so no layout), and for or_rule also
             the pLM MLPs and the FusionPath-like model.
-  matched   A3: the provenance- and layout-matched set of round3b.py redrawn with matching seeds 0-20 (seed 0 =
+  matched   the provenance- and layout-matched set of matched_set_auprc.py redrawn with matching seeds 0-20 (seed 0 =
             published draw), 50 gene assignments each, LR models; gene-resampled CIs per draw.
-  format    A6: sequence formatting by origin (our translation vs database) and class, and a formatting-only
+  format    sequence formatting by origin (our translation vs database) and class, and a formatting-only
             baseline (initial Met, non-standard residues, length at the 2,000-residue cap) on the 50 gene
             assignments of the gene-role-free labels.
 """
@@ -38,7 +38,7 @@ import reanalysis as RA  # noqa: E402
 from build_labels_v2 import norm  # noqa: E402
 from train_seq_models import train_mlp  # noqa: E402
 
-OUT = P / "results/round4"
+OUT = P / "results/checks_baselines"
 TAGS5 = ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]  # same embedding filter as fp_benchmark_rev
 MERGED = P / "data/fusionpath_rebuild/01_source_data/merged" / B.FILES["as_published"]
 ROLE_COLS = [f"{s}_{k}" for s in "ht" for k in ("onc", "tsg", "clingen", "civic")]
@@ -104,7 +104,7 @@ def boot(blocks, models, genes, comps, extra):
     return RA.summarise(pt, dr, per, models, comps, extra)
 
 
-# ------------------------------------------------------------------ fpextra (A6 on FusionPath-style labels, A7)
+# ------------------------------------------------------------------ fpextra (FusionPath-style labels)
 def part_fpextra(a):
     emb = {t: B.load_emb(t) for t in TAGS5}
     W, wlut = B.load_emb("protbert_wt")
@@ -152,7 +152,7 @@ def part_fpextra(a):
     print(res.round(4).to_string())
 
 
-# ------------------------------------------------------------------ orrule (A2)
+# ------------------------------------------------------------------ orrule
 OR_MODELS_EMB = ["esm2_650m", "prot_t5", "fuson_plm", "fuson_plm_native"]
 
 
@@ -218,7 +218,7 @@ def part_orboot(a):
     print(sizes.to_string()); print(res.round(4).to_string())
 
 
-# ------------------------------------------------------------------ panel (A5, A2)
+# ------------------------------------------------------------------ panel
 def part_panel(a):
     import fp_panel_rev as FPP
     from fusondb_paediatric_coverage import PANEL, names
@@ -313,7 +313,7 @@ def part_panel(a):
     print(tab.round(3).to_string())
 
 
-# ------------------------------------------------------------------ matched (A3)
+# ------------------------------------------------------------------ matched
 def part_matched(a):
     import train_v2 as T
     import train_v2_checks as Ck
@@ -373,7 +373,7 @@ def part_matched(a):
         pd.DataFrame(rows).to_csv(OUT / f"matched_draws_{a.run_name}.csv", index=False)
 
 
-# ------------------------------------------------------------------ format (A6)
+# ------------------------------------------------------------------ format
 def part_format(a):
     import train_v2 as T
     import train_v2_checks as Ck
@@ -431,7 +431,7 @@ def part_format(a):
     print(res.round(4).to_string())
 
 
-# ------------------------------------------------------------------ orbase (A2, full OR-rule label set, no embeddings)
+# ------------------------------------------------------------------ orbase (full OR-rule label set, no embeddings)
 def part_orbase(a):
     d = load_labelset("or_rule", None)
     print(f"or_rule, all records: {len(d):,}, {d.label.mean():.3f} pathogenic", flush=True)

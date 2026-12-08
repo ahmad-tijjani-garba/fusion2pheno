@@ -1,4 +1,4 @@
-"""Sequence-only physicochemical and intrinsic-disorder features (round-7 review, Major 6 and E8).
+"""Sequence-only physicochemical and intrinsic-disorder features.
 
 For each protein: log10 length; GRAVY (Kyte-Doolittle mean hydropathy); net charge per residue (K+R-D-E)/L; fraction of
 charged (DEKR), aromatic (FWY), disorder-promoting (ARGQSPEK; Dunker et al. 2001) and P/G/S/Q residues; mean TOP-IDP

@@ -1,8 +1,8 @@
-"""Round-7 review (E9): calibration and precision-recall of the held-out-gene classifiers.
+"""Calibration and precision-recall of the held-out-gene classifiers.
 
 Inputs (per-record predictions written by the main analyses):
   results/fp_rev/predictions_[A-D].csv.gz   FusionPath-style labels, ten held-out-gene assignments (record level)
-  results/round7/physfp_predictions.csv.gz  physicochemical baseline on the same assignments
+  results/audit/physfp_predictions.csv.gz  physicochemical baseline on the same assignments
   results/v2_rev/main/predictions.csv.gz    gene-role-free labels, eleven held-out-gene assignments (pair level)
 For each model and gene assignment: Brier score, Brier skill against the test-set prevalence, expected calibration error
 (10 equal-frequency bins), calibration intercept (logistic recalibration with the logit score as offset) and slope
@@ -10,7 +10,7 @@ For each model and gene assignment: Brier score, Brier skill against the test-se
 FusionPath-style models were fitted with class-balanced weights, so their probabilities are expected to exceed the
 prevalence; the recalibration slope is unaffected by that shift. Models whose scores are not probabilities
 (homology bit scores) are skipped. Summaries are means (min-max) over assignments.
-Usage: python round7_calibration.py <predictions_dir> <out_dir>
+Usage: python calibration.py <predictions_dir> <out_dir>
        (predictions_dir holds the input files flattened as fp_rev_predictions_A.csv.gz, ..., v2_rev_main_predictions.csv.gz)
 """
 import sys
@@ -75,7 +75,7 @@ def main(src, out):
     src, out = Path(src), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     fp = pd.concat([pd.read_csv(src / f"fp_rev_predictions_{x}.csv.gz") for x in "ABCD"]
-                   + [pd.read_csv(src / "round7_physfp_predictions.csv.gz")], ignore_index=True)
+                   + [pd.read_csv(src / "audit_physfp_predictions.csv.gz")], ignore_index=True)
     fp = fp[fp.split.str.startswith("genes_held_out")]
     rows = []
     for (m, s), q in fp.groupby(["model", "split"]):

@@ -59,7 +59,7 @@ def embed(seqs, model_id):
 def panel_sequences(rebuilt):
     rows = []
     fdb = pd.read_csv(P / "data/raw/fuson_db/FusOn-DB.csv", usecols=["aa_seq", "fusiongenes"])
-    # revision fix: FusOn-DB lists some fusions under several comma-separated names, and old symbols are
+    # FusOn-DB lists some fusions under several comma-separated names, and old symbols are
     # mixed-case (e.g. C11orf95::RELA for ZFTA::RELA); split the lists and compare symbols case-insensitively
     fdb = fdb.assign(fusiongenes=fdb.fusiongenes.str.split(",")).explode("fusiongenes")
     parts = fdb.fusiongenes.str.strip().str.split("::", n=1, expand=True)

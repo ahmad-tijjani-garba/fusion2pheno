@@ -1,4 +1,4 @@
-"""Round-5 review (R1 M2, R3 M5): coverage of pair-resampled and gene-resampled (vertex) bootstrap intervals for a
+"""Coverage of pair-resampled and gene-resampled (vertex) bootstrap intervals for a
 difference in AUROC on held-out genes, in simulated data with the structure of fusion benchmarks.
 
 Generative model (one simulated dataset):
@@ -14,7 +14,7 @@ set); the statistic is the mean over assignments of the AUROC difference. Interv
   vertex    genes drawn with replacement from the full gene set, pair weight = product of gene counts, the same draw
             for every assignment (Equation 2 of the manuscript).
 Coverage = share of 300 simulated datasets whose interval contains the estimand; also the mean interval width.
-Usage: python round5_coverage.py <out dir> [n_sims] [sd_gene_A sd_gene_B sd_pair]   (default 0.9 0.6 0.8; a second
+Usage: python coverage_simulation.py <out dir> [n_sims] [sd_gene_A sd_gene_B sd_pair]   (default 0.9 0.6 0.8; a second
 scenario with stronger gene effects used 1.4 1.0 0.4)
 """
 import sys

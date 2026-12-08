@@ -1,6 +1,6 @@
-"""Round-3 review: panel calls under the gene-role-free labels by how many partner genes the training set contains. No training: rebuilds each calibration repeat's training set exactly as
+"""Panel calls under the gene-role-free labels by how many partner genes the training set contains. No training: rebuilds each calibration repeat's training set exactly as
 score_panel_v2.py does (rng = default_rng(repeat); 15% of labelled pairs held out) and reads the saved calls.
-Output: results/round3/panel_partners.csv and panel_partners.md
+Output: results/checks_provenance/panel_partners.csv and panel_partners.md
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import train_v2 as T  # noqa: E402
 import score_panel_v2 as SP  # noqa: E402
 
-OUT = P / "results/round3"
+OUT = P / "results/checks_provenance"
 OUT.mkdir(parents=True, exist_ok=True)
 s, _ = T.load()
 ps = SP.panel_isoforms()

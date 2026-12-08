@@ -1,9 +1,9 @@
-"""Round-7 review (Major 2, E1): evidence tiers for the triage candidates from the gene-role-free evidence table.
+"""Evidence tiers for the triage candidates from the gene-role-free evidence table.
 established driver   designated driver with CIViC A-C or ChimerKB evidence for the pair (tier1)
 likely driver        designated driver without such evidence
 likely passenger     non-driver candidate of the same tumour without cancer evidence (not CIViC A-C, ChimerKB or Mitelman)
 uncertain            non-driver candidate with some cancer evidence
-Writes results/round7/triage_tiers.csv (tumor_id, pair, tier) for both cohorts."""
+Writes results/audit/triage_tiers.csv (tumor_id, pair, tier) for both cohorts."""
 import sys
 from pathlib import Path
 import pandas as pd
@@ -15,7 +15,7 @@ from build_labels_v2 import norm
 e = pd.read_csv(P / "data/labels_v2/pair_evidence_strict.csv", low_memory=False).set_index("pair")
 rows = []
 for f, coh in (("triage_scores.csv.gz", "OpenPBTA"), ("cicero_scores.csv.gz", "CICERO")):
-    s = pd.read_csv(P / "results/round5" / f, low_memory=False)
+    s = pd.read_csv(P / "results/checks_triage" / f, low_memory=False)
     for r in s.itertuples():
         pair = f"{norm(str(r.hgene))}::{norm(str(r.tgene))}"
         ev = e.loc[pair] if pair in e.index else None
@@ -26,5 +26,5 @@ for f, coh in (("triage_scores.csv.gz", "OpenPBTA"), ("cicero_scores.csv.gz", "C
         else:
             tier = "uncertain" if cancer else "likely passenger"
         rows.append({"cohort": coh, "tumor_id": r.tumor_id, "pair": r.pair, "is_driver": r.is_driver, "tier": tier})
-out = pd.DataFrame(rows); out.to_csv(P / "results/round7/triage_tiers.csv", index=False)
+out = pd.DataFrame(rows); out.to_csv(P / "results/audit/triage_tiers.csv", index=False)
 print(out.groupby(["cohort", "tier"]).size().unstack(fill_value=0).to_string())

@@ -1,4 +1,4 @@
-"""Round-5 extensions (CPU; translation only, no training):
+"""Extensions (CPU; translation only, no training):
 
 cicero     Triage candidates from the CICERO paper (Tian et al. 2020, Additional file 3, sheet 80WGSsamples.CICERO_SV_compare):
            every CICERO call in 80 paediatric tumours (hg19) with the driver flagged (in_driverfusion = Y). Breakpoints

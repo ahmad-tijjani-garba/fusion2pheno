@@ -1,4 +1,4 @@
-"""Round-3 review: split the data-source features. Logistic regression only; CPU.
+"""Split the data-source features. Logistic regression only; CPU.
 
 The data-source features of train_v2_checks.py mix three kinds of information:
   where the sequence came from  A_pipeline (our translation vs database sequence), fusionpath_db, fuson_db, fusiongdb2
@@ -11,7 +11,7 @@ Variants (each alone, with the shortcut features, and with shortcuts + ESM-2 / F
   src_nocount all except log_nseq
 Pooled sources: AB_all and AB_nonRT, seeds 1-50 (as results/v2_rev/seeds50).
 Single sources: the four source-matched sets, seeds 42 and 1-20 (as results/v2_rev/matched).
-Gene-resampled 95% CIs (reanalysis.gene_boot). Outputs in results/round3/.
+Gene-resampled 95% CIs (reanalysis.gene_boot). Outputs in results/checks_provenance/.
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -28,7 +28,7 @@ import train_v2 as T  # noqa: E402
 import train_v2_checks as C  # noqa: E402
 import train_v2_matched as M  # noqa: E402
 
-OUT = P / ("results/round3_quick" if "--quick" in sys.argv else "results/round3")
+OUT = P / ("results/checks_provenance_quick" if "--quick" in sys.argv else "results/checks_provenance")
 OUT.mkdir(parents=True, exist_ok=True)
 SRC_ALL = C.SRC + ["log_nseq"]
 VAR = {"src_full": SRC_ALL,
@@ -146,7 +146,7 @@ def main():
     res.to_csv(OUT / "source_split.csv", index=False)
     keep = res[res.name.isin(["source", "src_db", "src_nosingh", "src_nocount", "src_full", "shortcuts"])
                | res.name.str.contains(" - ")]
-    md = ["# Round 3: data-source features split\n", tab.round(3).to_markdown(), ""]
+    md = ["# Data-source features split\n", tab.round(3).to_markdown(), ""]
     for (sub, tp), g in keep.groupby(["subset", "test_pairs"]):
         md += [f"## {sub}: {tp} ({int(g.n_assignments.iloc[0])} assignments, median {g.median_test_pairs.iloc[0]:.0f} "
                f"test pairs, {g.median_test_neg.iloc[0]:.0f} negative)", "",

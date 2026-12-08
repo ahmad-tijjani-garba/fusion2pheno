@@ -16,7 +16,7 @@ import pandas as pd
 LENGTH_LIMIT = 2000  # FusOn-pLM training cut-off
 
 # Hand-curated panel of paediatric driver fusions (head, tail, disease group).
-# Draft list for scoping; review before using in a paper.
+# Draft list for scoping; check before use.
 PANEL = [
     # B-/T-ALL
     ("ETV6", "RUNX1", "B-ALL"), ("TCF3", "PBX1", "B-ALL"), ("TCF3", "HLF", "B-ALL"),

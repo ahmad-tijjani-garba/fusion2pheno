@@ -1,9 +1,9 @@
-"""Round-4 review (A2 completed): FusionPath-style labels under the published OR reading with every record embedded.
+"""FusionPath-style labels under the published OR reading with every record embedded.
 
-Same code as round4_cluster.py (parts orrule, orboot, panel --labelset or_rule), but embeddings are read from
+Same code as baselines_extended.py (parts orrule, orboot, panel --labelset or_rule), but embeddings are read from
 <tag>, <tag>_v2new and <tag>_or (the 22,875 OR-rule sequences that lacked embeddings, embedded with embed_any.py),
-and outputs go to results/round4/orfull/.
-Usage: python round4_orfull.py orrule --splits ... --run-name x | orboot | panel --labelset or_rule
+and outputs go to results/checks_baselines/orfull/.
+Usage: python or_rule_full.py orrule --splits ... --run-name x | orboot | panel --labelset or_rule
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -15,7 +15,7 @@ import pandas as pd
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fp_benchmark_rev as B  # noqa: E402
-import round4_cluster as R4  # noqa: E402
+import baselines_extended as BX  # noqa: E402
 
 
 def load_emb_all(tag):
@@ -33,8 +33,8 @@ def load_emb_all(tag):
     return np.concatenate(parts), lut
 
 
-B.load_emb = load_emb_all  # every caller in round4_cluster_v2 goes through fp_benchmark_rev.load_emb
-R4.OUT = P / "results/round4/orfull"
+B.load_emb = load_emb_all  # every caller in baselines_extended goes through fp_benchmark_rev.load_emb
+BX.OUT = P / "results/checks_baselines/orfull"
 
 if __name__ == "__main__":
-    R4.main()
+    BX.main()

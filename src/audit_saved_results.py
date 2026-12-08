@@ -1,14 +1,14 @@
-"""Round-7 review analyses that need only saved results (no training).
+"""Analyses that need only saved results (no training).
 
-margins     Major 8.6: every reported difference with a 95% CI in Tables 4-7 and the primary family, classified by the
+margins     every reported difference with a 95% CI in Tables 4-7 and the primary family, classified by the
             Equation 3 rule at equivalence margins of 0.02, 0.05 and 0.10 AUROC (at-the-margin tolerance 0.005).
-clinical    Major 10 and E1: from the saved triage scores, (i) driver-versus-passenger AUROC over all candidates with two
+clinical    from the saved triage scores, (i) driver-versus-passenger AUROC over all candidates with two
             different genes, the same caller, translator and sequence rules for both classes (two-stage bootstrap over driver
             fusions and tumours); (ii) patient-level results (specimens of one patient averaged); (iii) recall at top 1 and
-            top 3, mean reciprocal rank and expected review workload (mean rank of the driver).
-combined    Major 11 / E3: combined clinical-evidence ranking (gene annotations, caller confidence, read or DNA support,
+            top 3, mean reciprocal rank and expected workload (mean rank of the driver).
+combined    combined clinical-evidence ranking (gene annotations, caller confidence, read or DNA support,
             length, retained kinase or DNA-binding domains) with and without a pLM score; leave-one-driver-fusion-out CV.
-Usage: python round7_local.py <manuscript results dir> <out dir> margins|clinical|combined
+Usage: python audit_saved_results.py <manuscript results dir> <out dir> margins|clinical|combined
 """
 import re
 import sys
@@ -58,7 +58,7 @@ def part_margins():
                 if m:
                     d, lo, hi = (float(x.replace("−", "-")) for x in m.groups())
                     rows.append({"source": f"Table {n}", "row": str(r.iloc[0]), "column": c, "difference": d, "ci_lo": lo, "ci_hi": hi})
-    a1 = pd.read_csv(R / "rev1/round4/a1_primary_comparisons.csv")
+    a1 = pd.read_csv(R / "checks_baselines/a1_primary_comparisons.csv")
     for r in a1.itertuples():
         rows.append({"source": "Primary family (S2u)", "row": r.pLM, "column": f"vs {r.baseline}", "difference": r.difference, "ci_lo": r.ci_lo, "ci_hi": r.ci_hi})
     df = pd.DataFrame(rows)
@@ -72,7 +72,7 @@ def part_margins():
 
 
 def part_clinical():
-    T = R / "rev1/round5/triage"
+    T = R / "checks_triage/triage"
     B = 2000
     rng = np.random.default_rng(0)
     G = "genes_unseen|"
@@ -110,7 +110,7 @@ def part_clinical():
                          "n_tumours": s.tumor_id.nunique(), "n_driver_fusions": len(bydrv)})
     auc = pd.DataFrame(rows)
     auc.to_csv(OUT / "triage_driver_vs_passenger.csv", index=False)
-    pt = pd.read_csv(T / "triage_r6_per_tumour.csv")
+    pt = pd.read_csv(T / "triage_metrics_per_tumour.csv")
     pt = pt[pt.analysis == "primary"]
     out = []
     for coh, q in pt.groupby("cohort"):
@@ -139,11 +139,11 @@ DBD = ("Ets", "HLH", "Homeodomain", "Homeobox", "PAX", "zf-C2H2", "bZIP_1", "bZI
 
 
 def part_combined():
-    """Major 11 / E3: does a pLM score add to a combined clinical-evidence baseline? Leave-one-driver-fusion-out CV."""
+    """Does a pLM score add to a combined clinical-evidence baseline? Leave-one-driver-fusion-out CV."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
-    T = R / "rev1/round5/triage"
-    hits = pd.read_csv(R / "rev1/round7/r7_pfam_hits.csv.gz")
+    T = R / "checks_triage/triage"
+    hits = pd.read_csv(R / "audit/pfam_extended_hits.csv.gz")
     dom = hits.groupby("seq_sha1").pfam_name.apply(set)
     G = "genes_unseen|"
     frames = []
@@ -213,9 +213,9 @@ def part_combined():
 
 
 def part_tiers():
-    """Major 2 / E1: driver (established or likely) versus likely passenger, uncertain candidates excluded."""
-    T = R / "rev1/round5/triage"
-    tiers = pd.read_csv(R / "rev1/round7/triage_tiers.csv")
+    """Driver (established or likely) versus likely passenger, uncertain candidates excluded."""
+    T = R / "checks_triage/triage"
+    tiers = pd.read_csv(R / "audit/triage_tiers.csv")
     G = "genes_unseen|"
     models = ["conf", "reads", "length", "dna_support", G + "fp_gene_role", G + "grf_shortcuts", G + "grf_esm2_logreg",
               G + "grf_prot_t5_logreg", G + "grf_fuson_native_logreg", G + "fp_prot_t5_logreg"]

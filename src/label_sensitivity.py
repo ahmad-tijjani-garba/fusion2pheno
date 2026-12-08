@@ -1,4 +1,4 @@
-"""Round-2 review analyses. Logistic regression only; CPU.
+"""Label and flag sensitivity analyses. Logistic regression only; CPU.
 
 1. label sensitivity: gene-role-free labels with stricter positives
    tier1_only    positives need CIViC level A-C or ChimerKB (drops Mitelman-only positives)
@@ -7,7 +7,7 @@
 2. missing-partner flags: LR on FusionPath's two 'no wild-type sequence' flags alone, on the 13 FusionPath-style splits.
 3. paralogue check: which negative pairs make up the both-genes-unseen, non-read-through subset (50 assignments),
    their HGNC gene groups, and the embedding gain with the most frequent negative group removed.
-Outputs: results/round2/{sensitivity_predictions.csv.gz, sensitivity.csv, flags.csv, paralogues.csv, paralogue_gain.csv, summary.md}
+Outputs: results/checks_labels/{sensitivity_predictions.csv.gz, sensitivity.csv, flags.csv, paralogues.csv, paralogue_gain.csv, summary.md}
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import json
@@ -24,9 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reanalysis as RA  # noqa: E402
 import train_v2 as T  # noqa: E402
 
-OUT = P / "results/round2"
+OUT = P / "results/checks_labels"
 OUT.mkdir(parents=True, exist_ok=True)
-md = ["# Round-2 review analyses\n"]
+md = ["# Label and flag sensitivity analyses\n"]
 
 
 def boot(pr, genes, models, comps, extra, filt=None):

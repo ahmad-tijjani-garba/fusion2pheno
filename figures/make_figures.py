@@ -6,12 +6,12 @@ File names predate the current numbering (manuscript figure: file):
 
 Figure 1 (Figure1.png): study design, drawn in TikZ (tikz/Figure1.tex next to this script) and rendered from its PDF.
 Figure 2 (Figure2Proteins.png): (A) four real fusion proteins with Pfam domains, junctions and labels; (B) t-SNE map of
-       ESM-2 embeddings of the gene-role-free sequences (results/rev1/round4/fig2_*.csv).
-Figure 3 (Figure2.png): AUROC by split with gene-resampled CIs (results/rev1/reanalysis/fp.csv).
+       ESM-2 embeddings of the gene-role-free sequences (results/checks_baselines/fig2_*.csv).
+Figure 3 (Figure2.png): AUROC by split with gene-resampled CIs (results/reanalysis/fp.csv).
 Figure 4 (Figure3.png): held-out genes on the FusionPath-style labels, every model of Table 4 (fp.csv and fpr.csv).
 Figure 5 (Figure4.png): gene-role-free labels: (A) AUROC per training set; (B) gain from adding each embedding to the
-       shortcut features (results/rev1/reanalysis/v2.csv).
-Figure 6 (Figure5.png): paediatric panel calls under both label sets (results/rev1/fp_rev/panel, v2_strict/panel).
+       shortcut features (results/reanalysis/v2.csv).
+Figure 6 (Figure5.png): paediatric panel calls under both label sets (results/fp_rev/panel, v2_strict/panel).
 
 Style: one encoding per model across all figures (colour and marker), categorical colours from the validated palette
 in fixed order (blue, orange, aqua, yellow; checked for colour-vision deficiency), neutral greys for baselines,
@@ -32,7 +32,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 DATA, OUT, PLOT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 OUT.mkdir(parents=True, exist_ok=True)
 PLOT.mkdir(parents=True, exist_ok=True)
-REV = DATA / "rev1"
+REV = DATA
 DPI = 600
 FULL = 7.08  # 180 mm
 
@@ -114,9 +114,9 @@ def render_tikz(stem):
 
 render_tikz("Figure1")
 # ------------------------------------------------------------------ Figure 2: real fusion proteins and an embedding map
-# Data from fig2_arch3.py and fig2_data.py (results/rev1/round4/fig2_*.csv): four real fusion isoforms with Pfam-A
+# Data from fig2_arch3.py and fig2_data.py (results/checks_baselines/fig2_*.csv): four real fusion isoforms with Pfam-A
 # domains and junctions, and a t-SNE map of the ESM-2 650M embeddings of the gene-role-free sequences.
-F2 = REV / "round4"
+F2 = REV / "checks_baselines"
 if (F2 / "fig2_architectures.csv").exists() and (F2 / "fig2_embedding_map.csv").exists():
     arch = pd.read_csv(F2 / "fig2_architectures.csv")
     doms = pd.read_csv(F2 / "fig2_domains.csv")
@@ -185,7 +185,7 @@ if (F2 / "fig2_architectures.csv").exists() and (F2 / "fig2_embedding_map.csv").
     arch.merge(doms, on="fusion", how="left").to_csv(PLOT / "Figure2Proteins_architectures.csv", index=False)
     emap.to_csv(PLOT / "Figure2Proteins_embedding_map.csv", index=False)
 else:
-    print("note: results/rev1/round4/fig2_*.csv not found; Figure2Proteins.png left unchanged", flush=True)
+    print("note: results/checks_baselines/fig2_*.csv not found; Figure2Proteins.png left unchanged", flush=True)
 stages = [("1", "Reproduction", "Rebuild FusionPath and characterise its labels"),
           ("2", "Held-out splits", "Rows -> sequences -> pairs -> genes"),
           ("3", "Role-free labels", "Cancer evidence vs normal-tissue chimeras from one source"),

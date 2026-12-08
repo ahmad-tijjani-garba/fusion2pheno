@@ -6,7 +6,7 @@
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%j.out
 # Partitions, GPUs and resources are those of the cluster used for the paper; adapt them to yours.
-# revision embeddings,
+# embeddings,
 # inference only. Args: <hf_model_id> <tag> <family> <chunk> <hf_home> [extra args]
 set -euo pipefail
 cd ${F2P_ROOT:?set F2P_ROOT}

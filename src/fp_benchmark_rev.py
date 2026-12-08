@@ -1,4 +1,4 @@
-"""Revision: FusionPath-style benchmark with normalised gene symbols, matched gene assignments and all baselines.
+"""FusionPath-style benchmark with normalised gene symbols, matched gene assignments and all baselines.
 
 Small classifiers on frozen embeddings; no pLM fine-tuning.
 
@@ -285,7 +285,7 @@ def main():
     summ = res.groupby(["labelset", "split_group", "model"]).agg(AUROC_mean=("AUROC", "mean"), AUROC_sd=("AUROC", "std"),
                                                                  AUPRC_mean=("AUPRC", "mean"), n_splits=("AUROC", "size"),
                                                                  test_pos_median=("pos", "median")).reset_index()
-    (OUT / f"summary_{a.run_name}.md").write_text("# FusionPath-style benchmark, revision (HGNC-normalised symbols)\n\n"
+    (OUT / f"summary_{a.run_name}.md").write_text("# FusionPath-style benchmark (HGNC-normalised symbols)\n\n"
                                     "genes_held_out = mean over 10 gene assignments (seeds 1-10).\n\n"
                                     + summ.round(3).to_markdown(index=False) + "\n")
     print((OUT / f"summary_{a.run_name}.md").read_text())

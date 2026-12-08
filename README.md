@@ -50,28 +50,28 @@ ESM-2 650M and FusOn-pLM are downloaded from Hugging Face on first use. FusOn-pL
 |---|---|---|
 | Reconstruct FusionPath's dataset; label the paediatric panel with its rules | 3.2, 4.1 | `setup_rebuild.sh`, `jobs/rebuild_fusionpath.sbatch`, `summarise_rebuild.py`, `label_panel_fusionpath_rules.py` |
 | FusionPath-style splits and leakage | 3.3, 4.2 | `make_splits.py`, `train_baselines.py`, `fp_benchmark_rev.py` |
-| Gene-role-free labels and translated sequences | 3.4, 3.5 | `build_labels.py`, `build_labels_v2.py`, `translate_breakpoints.py` |
-| Embeddings and pooling (mean, partner-aware, junction) | 3.6 | `embed_sequences.py`, `embed_any.py`, `embed_pooled.py`, `junction_coverage_uniprot.py` |
-| Sequence models on FusionPath-style labels | 3.7, 4.3 | `train_seq_models.py`, `fp_benchmark_rev.py`, `eval_pooling.py`, `pooling_repeats.py`, `compare_junction_sources.py` |
-| FusionPath-inspired reimplementation and domain-retention baseline | 3.9, 4.3 | `pfam_scan.py`, `export_domain_features.py`, `fpr_train.py`, `reanalysis_gaps.py` |
-| Gene-role-free benchmark: pooled, single-source, family split, domains | 3.7, 4.4 | `train_v2.py`, `train_v2_checks.py`, `train_v2_matched.py`, `train_v2_domains.py` |
-| Attention-pooling and LoRA probes | 3.8, 4.4 | `probes_v2.py`, `reanalysis_probes.py` |
-| Review analyses: stricter labels, missing-partner flags, paralogues, data-source split, reduced and stacked embeddings, probes of what embeddings encode, matched set, AUPRC, two-level bootstrap | 3.7, 3.11, 4.3, 4.4 | `round2_extra.py`, `source_split.py`, `round3_embed.py`, `round3b.py`, `matched_vs_source.py`, `matched_details.py` |
-| Further review analyses: primary comparisons with Holm correction and a permutation test of the both-genes-unseen subset (saved predictions); FusionPath-style labels under the published OR reading; data-source, formatting, wild-type-only and length baselines; panel baselines; matched-set redraws | 3.11, 4.2–4.5 | `round4_local.py`, `round4_cluster.py` |
+| Gene-role-free labels and translated sequences | 3.2 | `build_labels.py`, `build_labels_v2.py`, `translate_breakpoints.py` |
+| Embeddings and pooling (mean, partner-aware, junction) | 3.4 | `embed_sequences.py`, `embed_any.py`, `embed_pooled.py`, `junction_coverage_uniprot.py` |
+| Sequence models on FusionPath-style labels | 3.4, 4.3 | `train_seq_models.py`, `fp_benchmark_rev.py`, `eval_pooling.py`, `pooling_repeats.py`, `compare_junction_sources.py` |
+| FusionPath-inspired reimplementation and domain-retention baseline | 3.4, 4.3 | `pfam_scan.py`, `export_domain_features.py`, `fpr_train.py`, `reanalysis_gaps.py` |
+| Gene-role-free benchmark: pooled, single-source, family split, domains | 3.3, 4.4 | `train_v2.py`, `train_v2_checks.py`, `train_v2_matched.py`, `train_v2_domains.py` |
+| Attention-pooling and LoRA probes | 3.4, 4.4 | `probes_v2.py`, `reanalysis_probes.py` |
+| Sensitivity analyses: stricter labels, missing-partner flags, paralogues, data-source split, reduced and stacked embeddings, probes of what embeddings encode, matched set, AUPRC, two-level bootstrap | 4.4, 4.7 | `label_sensitivity.py`, `source_split.py`, `embedding_combinations.py`, `matched_set_auprc.py`, `matched_vs_source.py`, `matched_details.py` |
+| Primary comparisons with Holm correction and a permutation test of the both-genes-unseen subset (saved predictions); FusionPath-style labels under the published OR reading; data-source, formatting, wild-type-only and length baselines; panel baselines; matched-set redraws | 3.6, 4.3, 4.5 | `primary_family_tests.py`, `baselines_extended.py` |
 | Figure 2 data: real fusion protein architectures and the embedding map | 3.1 | `fig2_architectures.py`, `fig2_embedding_map.py` |
-| Equal-budget hyperparameter search for the primary comparisons; FusionPath-style labels under the OR reading with every record embedded (missing sequences embedded with `embed_any.py`) | 3.7, 4.3, 4.4 | `round4_tune.py`, `round4_orfull.py` |
-| Second review round: OR reading with normal-tissue records kept benign; paired permutation test of the both-genes-unseen subset | 4.3, 4.4 | `round5_orfix.py`, `round5_paired_perm.py` |
-| Second review round: translation attrition and transcript choice; Mitelman reference-size cut-off at 50, 100 and 500 cases; coverage of pair- and gene-resampled intervals in simulated data | 3.4, 3.5, 3.12, 4.4 | `round5_extra.py`, `round5_coverage.py` |
-| Retrospective triage test on OpenPBTA tumour fusion calls (Arriba, release v23): candidate selection, GENCODE v50 re-translation, classifiers trained without the driver pairs or genes, per-tumour ranking | 3.11, 4.6 | `triage_build.py`, `triage_translate.py`, `triage_score.py` |
-| Second triage cohort (CICERO calls of 80 paediatric tumours, hg19 lifted to GRCh38) and the paediatric panel at curated junctions (CIViC, CICERO-validated, OpenPBTA, most-reported) | 3.10, 3.11, 4.5, 4.6 | `liftover_chain.py`, `triage_ext.py`, `panel_junction.py` |
-| Third review round: triage reanalysis (same-gene calls removed, ties shared, per-driver weighting, two-stage bootstrap, Holm family) and the read-through cut-off at 100 and 500 kb | 3.11, 3.12, 4.4, 4.6 | `triage_metrics.py`, `round5_extra.py` |
-| Round-7 review: generalisation scenarios C1-C4 under both label sets; physicochemical and disorder baseline; primary family with Nadeau-Bengio intervals; provenance-adjusted matched set; concordant translations and attrition verification; FusOn-pLM pretraining exposure | 3.3-3.5, 4.2-4.4 | `round7_bench.py`, `physchem.py`, `round7_nb.py` |
-| Round-7 review: junction perturbations (alternative breakpoints, masked or shuffled junction, fragments) and Pfam domains of perturbed products and triage candidates | 3.4, 4.3 | `round7_seq.py`, `round7_pert.py` |
-| Round-7 review: panel with tumour passengers as negatives; same-cohort driver-versus-passenger benchmark, evidence tiers, patient-level results and the combined clinical-evidence model | 3.5, 4.5, 4.6 | `panel_junction.py`, `round7_tiers.py`, `round7_local.py` |
-| Round-7 review: retrained-model coverage simulation, equivalence-margin sensitivity, calibration | 3.6, 4.7 | `round7_coverage.py`, `round7_local.py`, `round7_calibration.py` |
-| Release data products (labels, split manifests, predictions, model snapshots, checksums) | — | `round7_release.py` |
-| Paediatric known-driver challenge panel | 3.10, 4.5 | `make_rev_inputs.py`, `score_panel.py`, `score_panel_v2.py`, `fp_panel_rev.py`, `panel_pretrain_overlap.py`, `panel_partners.py`, `fusondb_paediatric_coverage.py` |
-| Gene-resampled intervals, length bins, provenance of reported numbers | 3.11 | `reanalysis.py`, `bootstrap_cis.py`, `reanalysis_length.py`, `provenance.py` |
+| Equal-budget hyperparameter search for the primary comparisons; FusionPath-style labels under the OR reading with every record embedded (missing sequences embedded with `embed_any.py`) | 3.4, 4.3, 4.4 | `equal_budget_tuning.py`, `or_rule_full.py` |
+| OR reading with normal-tissue records kept benign; paired permutation test of the both-genes-unseen subset | 4.7 | `or_rule_normal_tissue.py`, `paired_permutation.py` |
+| Translation attrition and transcript choice; Mitelman reference-size cut-off at 50, 100 and 500 cases; coverage of pair- and gene-resampled intervals in simulated data | 3.2, 4.7 | `attrition_and_cutoffs.py`, `coverage_simulation.py` |
+| Retrospective triage test on OpenPBTA tumour fusion calls (Arriba, release v23): candidate selection, GENCODE v50 re-translation, classifiers trained without the driver pairs or genes, per-tumour ranking | 3.5, 4.6 | `triage_build.py`, `triage_translate.py`, `triage_score.py` |
+| Second triage cohort (CICERO calls of 80 paediatric tumours, hg19 lifted to GRCh38) and the paediatric panel at curated junctions (CIViC, CICERO-validated, OpenPBTA, most-reported) | 3.5, 4.5, 4.6 | `liftover_chain.py`, `triage_ext.py`, `panel_junction.py` |
+| Triage metrics (same-gene calls removed, ties shared, per-driver weighting, two-stage bootstrap, Holm family) and the read-through cut-off at 100 and 500 kb | 3.5, 4.6, 4.7 | `triage_metrics.py`, `attrition_and_cutoffs.py` |
+| Generalisation scenarios C1-C4 under both label sets; physicochemical and disorder baseline; primary family with Nadeau-Bengio intervals; provenance-adjusted matched set; concordant translations and attrition verification; FusOn-pLM pretraining exposure | 3.3, 3.4, 4.2–4.4 | `audit_analyses.py`, `physchem.py`, `nadeau_bengio.py` |
+| Junction perturbations (alternative breakpoints, masked or shuffled junction, fragments) and Pfam domains of perturbed products and triage candidates | 3.4, 4.3 | `perturbation_sequences.py`, `junction_perturbation.py` |
+| Panel with tumour passengers as negatives; same-cohort driver-versus-passenger benchmark, evidence tiers, patient-level results and the combined clinical-evidence model | 3.5, 4.5, 4.6 | `panel_junction.py`, `triage_tiers.py`, `audit_saved_results.py` |
+| Retrained-model coverage simulation, equivalence-margin sensitivity, calibration | 3.6, 4.7 | `coverage_retrained.py`, `audit_saved_results.py`, `calibration.py` |
+| Release data products (labels, split manifests, predictions, model snapshots, checksums) | — | `export_release.py` |
+| Paediatric known-driver challenge panel | 3.5, 4.5 | `make_rev_inputs.py`, `score_panel.py`, `score_panel_v2.py`, `fp_panel_rev.py`, `panel_pretrain_overlap.py`, `panel_partners.py`, `fusondb_paediatric_coverage.py` |
+| Gene-resampled intervals, length bins, provenance of reported numbers | 3.6 | `reanalysis.py`, `bootstrap_cis.py`, `reanalysis_length.py`, `provenance.py` |
 | Figures | — | `figures/make_figures.py`, `figures/tikz/Figure1.tex` |
 
 Most scripts that train models were run as Slurm jobs; `jobs/rev_cpu.sbatch` and `jobs/rev_job.sbatch` run any command line, for example:

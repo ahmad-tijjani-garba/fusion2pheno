@@ -1,4 +1,4 @@
-"""Domain-retention baseline on the gene-role-free labels (reviewer M7), same design as train_v2.py / train_v2_matched.py.
+"""Domain-retention baseline on the gene-role-free labels, same design as train_v2.py / train_v2_matched.py.
 
 Models (logistic regression, C chosen on validation pair AUROC, pair weights as train_v2):
   domains            11 Pfam retention features (partner wild-type domains kept by the fusion, kinase domain, ...)

@@ -1,4 +1,4 @@
-"""Clinical triage test, step 2 (approved 2026-12-04: "Yes, run both"): train classifiers once on all labelled data and
+"""Clinical triage test, step 2: train classifiers once on all labelled data and
 rank the in-frame fusion candidates of each OpenPBTA tumour; the driver is the fusion named by the molecular subtype.
 
 Settings  pair_unseen   driver pairs removed from training (panel pairs are already excluded from gene-role-free labels)
@@ -11,7 +11,7 @@ Baselines  supporting reads, Arriba confidence, protein length; and Arriba confi
 Metrics    per tumour: driver ranked first (ties averaged), in the top 3, reciprocal rank; 95% CIs resample participants
            (10,000 samples); paired differences from Arriba confidence.
 Inputs     data/triage/triage_proteins.csv.gz, data/embeddings/<tag>{,_v2new,_or,_panel,_triage}
-Outputs    results/round5/triage_scores.csv.gz, triage_summary.csv
+Outputs    results/checks_triage/triage_scores.csv.gz, triage_summary.csv
 Usage: python triage_score.py [candidates csv (default data/triage/triage_proteins.csv.gz)] [output prefix (default triage)]
 CICERO candidates (cicero_proteins.csv.gz) have no read counts; the caller confidence is the CICERO rating (HQ/LQ).
 """
@@ -29,7 +29,7 @@ import build_labels_v2 as BL  # noqa: E402
 import fp_benchmark_rev as B  # noqa: E402
 import train_v2 as T  # noqa: E402
 
-OUT = P / "results/round5"
+OUT = P / "results/checks_triage"
 SPLIT_SEEDS = [42, 1, 2, 3, 4]
 t0 = time.time()
 

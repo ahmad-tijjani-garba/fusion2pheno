@@ -5,7 +5,7 @@
 #SBATCH --time=24:00:00
 #SBATCH --output=logs/%x_%j.out
 # Partitions, GPUs and resources are those of the cluster used for the paper; adapt them to yours.
-# revision runs.
+# analysis runs.
 # Usage: sbatch -J <name> rev_job.sbatch "<command line run in src/>" ["<second command>" ...]
 set -euo pipefail
 cd ${F2P_ROOT:?set F2P_ROOT}/src

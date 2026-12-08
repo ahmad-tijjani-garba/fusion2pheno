@@ -7,7 +7,7 @@ EWSR1::FLI1, absent from that dataset, comes from the paediatric panel isoforms 
 Junction: the head part is the first run of fusion positions covered by exact 8-residue matches to the wild-type head
 protein, the tail part the last run covered by matches to the wild-type tail protein (MANE; UniProt canonical if the
 gene is missing). Pfam-A 39.0 domains with gathering thresholds (pyhmmer), as in pfam_scan.py.
-Outputs: results/round4/fig2_architectures.csv, fig2_domains.csv
+Outputs: results/checks_baselines/fig2_architectures.csv, fig2_domains.csv
 """
 from f2p_root import F2P_CACHE, F2P_ROOT  # paths: see src/f2p_root.py
 import gzip
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fp_benchmark_rev as B  # noqa: E402
 from build_labels_v2 import norm  # noqa: E402
 
-OUT = P / "results/round4"
+OUT = P / "results/checks_baselines"
 PF = F2P_CACHE / "pfam"
 K = 8
 EXPECT = {"ERC1::RET": "PK_Tyr_Ser-Thr", "NCOA4::RET": "PK_Tyr_Ser-Thr", "SEPTIN9::BCAS3": None, "EWSR1::FLI1": "Ets"}
