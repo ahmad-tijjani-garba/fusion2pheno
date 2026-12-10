@@ -9,8 +9,8 @@ Variants (each alone, with the shortcut features, and with shortcuts + ESM-2 / F
   src_db      sequence origin only (A_pipeline and database membership)
   src_nosingh all except bp_singh2020
   src_nocount all except log_nseq
-Pooled sources: AB_all and AB_nonRT, seeds 1-50 (as results/v2_rev/seeds50).
-Single sources: the four source-matched sets, seeds 42 and 1-20 (as results/v2_rev/matched).
+Pooled sources: AB_all and AB_nonRT, seeds 1-50 (as results/v2_benchmark/seeds50).
+Single sources: the four source-matched sets, seeds 42 and 1-20 (as results/v2_benchmark/matched).
 Gene-resampled 95% CIs (reanalysis.gene_boot). Outputs in results/checks_provenance/.
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
@@ -108,9 +108,9 @@ def main():
     new.to_csv(OUT / "source_split_predictions.csv.gz", index=False)
 
     # merge with the manuscript's predictions for the same assignments (shortcuts, esm2/fuson + shortcuts, src_full baseline)
-    old = pd.concat([pd.read_csv(P / "results/v2_rev/seeds50/predictions.csv.gz"),
-                     pd.read_csv(P / "results/v2_rev/seeds50/predictions_checks.csv.gz"),
-                     pd.read_csv(P / "results/v2_rev/matched/predictions.csv.gz")], ignore_index=True)
+    old = pd.concat([pd.read_csv(P / "results/v2_benchmark/seeds50/predictions.csv.gz"),
+                     pd.read_csv(P / "results/v2_benchmark/seeds50/predictions_checks.csv.gz"),
+                     pd.read_csv(P / "results/v2_benchmark/matched/predictions.csv.gz")], ignore_index=True)
     old = old[old.model.isin(["shortcuts", "esm2+shortcuts", "fuson+shortcuts", "source", "shortcuts+source",
                               "esm2+shortcuts+source", "fuson+shortcuts+source"])]
     old = old.drop(columns=[c for c in old.columns if c not in ("pair", "label", "p", "subset", "seed", "model")])

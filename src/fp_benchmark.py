@@ -9,7 +9,7 @@ Changes from the first version (train_seq_models.py, train_baselines.py, make_sp
   * extra baselines: 3-mer composition, MMseqs2 homology to labelled training sequences;
   * extra embeddings: FusOn-pLM at its native context (fuson_plm_native), ESM-2 3B, ProtT5-XL;
   * a FusionPath-style model: FusOn-pLM fusion embedding + ProtBERT embeddings of the wild-type head and tail proteins.
-Outputs: results/fp_rev/{metrics.csv, predictions.csv.gz, splits_<labelset>.md, summary.md}
+Outputs: results/fp_benchmark/{metrics.csv, predictions.csv.gz, splits_<labelset>.md, summary.md}
 """
 from f2p_root import F2P_ROOT, MMSEQS  # paths: see src/f2p_root.py
 import argparse
@@ -38,7 +38,7 @@ from train_seq_models import train_mlp  # noqa: E402
 M = P / "data/fusionpath_rebuild/01_source_data/merged"
 FILES = {"as_published": "merged_fusions.filtered.hg38.formatted.labeled.csv",
          "noncancer_fixed": "merged_fusions.filtered.hg38.formatted.noncancerfix.labeled.csv"}
-OUT = P / "results/fp_rev"
+OUT = P / "results/fp_benchmark"
 SEED = 42
 
 

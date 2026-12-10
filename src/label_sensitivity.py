@@ -96,8 +96,8 @@ for name, (tr, va, te) in S.items():
                             "hgene": m.hgene.to_numpy(), "tgene": m.tgene.to_numpy(), "pair": m.pair.to_numpy(),
                             "label": y[ite], "score": p}))
 fp = pd.concat(fp)
-old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))] +
-                [pd.read_csv(P / "results/fp_rev_fpr/predictions_FPR.csv.gz")])
+old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))] +
+                [pd.read_csv(P / "results/fp_reimplementation/predictions_FPR.csv.gz")])
 old = old[(old.labelset == "as_published") & old.model.isin(["gene_name", "fusionpath_like/mlp", "fusionpath_rebuild/full"])]
 q = pd.concat([old, fp])
 fg = sorted(set(q.hgene) | set(q.tgene))
@@ -116,9 +116,9 @@ flags.to_csv(OUT / "flags.csv", index=False)
 md += ["", flags.round(3).to_markdown(index=False), ""]
 
 # ---------------------------------------------------------------- 3. paralogues among both-unseen non-read-through negatives
-v = pd.concat([pd.read_csv(P / "results/v2_rev/seeds50/predictions.csv.gz")] +
-              ([pd.read_csv(P / "results/v2_rev/seeds50/predictions_checks.csv.gz")]
-               if (P / "results/v2_rev/seeds50/predictions_checks.csv.gz").exists() else []))
+v = pd.concat([pd.read_csv(P / "results/v2_benchmark/seeds50/predictions.csv.gz")] +
+              ([pd.read_csv(P / "results/v2_benchmark/seeds50/predictions_checks.csv.gz")]
+               if (P / "results/v2_benchmark/seeds50/predictions_checks.csv.gz").exists() else []))
 v = v[(v.subset == "AB_nonRT")].drop(columns=["both_unseen"], errors="ignore")
 v = T.mark_both_unseen(v, s)
 v = v[v.both_unseen.astype(bool)]

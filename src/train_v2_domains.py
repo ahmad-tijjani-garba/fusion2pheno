@@ -4,7 +4,7 @@ Models (logistic regression, C chosen on validation pair AUROC, pair weights as 
   domains            11 Pfam retention features (partner wild-type domains kept by the fusion, kinase domain, ...)
   domains+shortcuts  the same plus the shortcuts (length, genomic layout, role, gene names)
 Subsets: AB_all and AB_nonRT (seeds 42, 1-10); single sources (seeds 42, 1-20), as in the main analysis.
-Inputs: data/domains/v2_domain_features.csv.gz (export_domain_features.py). Output: results/v2_rev/domains/predictions.csv.gz
+Inputs: data/domains/v2_domain_features.csv.gz (export_domain_features.py). Output: results/v2_benchmark/domains/predictions.csv.gz
 """
 import time
 
@@ -16,7 +16,7 @@ import train_v2 as T
 import train_v2_checks as C
 import train_v2_matched as MT
 
-OUT = T.P / "results/v2_rev/domains"
+OUT = T.P / "results/v2_benchmark/domains"
 OUT.mkdir(parents=True, exist_ok=True)
 s, _ = T.load()
 s = s.join(C.provenance(s, s), on=["pair", "sha1"])

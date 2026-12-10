@@ -7,7 +7,7 @@ lora : LoRA fine-tune of ESM-2 650M (rank 8, alpha 16, on query and value projec
        linear head on the mean-pooled final layer. Training uses a random <=1,022-residue window per sequence per
        epoch; prediction averages over all windows.
 Same pairs, gene assignments, pair weights and pair-level scoring as train_v2.py; early stopping on validation pair AUROC.
-Outputs: results/v2_rev/probes/{predictions.csv.gz, summary.md}
+Outputs: results/v2_benchmark/probes/{predictions.csv.gz, summary.md}
 """
 from f2p_root import F2P_CACHE, F2P_ROOT  # paths: see src/f2p_root.py
 import argparse
@@ -29,7 +29,7 @@ import train_v2_checks as C  # noqa: E402
 import train_v2_matched as MT  # noqa: E402
 from embed_sequences import labelled_sequences  # noqa: E402
 
-OUT = P / "results/v2_rev/probes"
+OUT = P / "results/v2_benchmark/probes"
 # ~6.5 GB per-residue cache: kept on the shared server, outside the home-disk quota
 RES = F2P_CACHE / "esm2_650m_residues"
 MODEL = "facebook/esm2_t33_650M_UR50D"

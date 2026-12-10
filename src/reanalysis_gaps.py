@@ -14,8 +14,8 @@ import reanalysis as RA  # noqa: E402
 R = P / "results"
 
 # ---------------------------------------------------------------- FusionPath-style splits
-new = pd.read_csv(R / "fp_rev_fpr/predictions_FPR.csv.gz")
-old = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_rev").glob("predictions_*.csv.gz"))])
+new = pd.read_csv(R / "fp_reimplementation/predictions_FPR.csv.gz")
+old = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_benchmark").glob("predictions_*.csv.gz"))])
 old = old[(old.labelset == "as_published") & old.model.isin(
     ["gene_name", "kmer3", "homology", "esm2_650m/mlp", "fuson_plm_native/mlp", "fusionpath_like/mlp"])]
 q = pd.concat([old, new])
@@ -47,8 +47,8 @@ import train_v2 as T  # noqa: E402
 s, _ = T.load()
 genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
 genes2 = sorted(set(s.hgene) | set(s.tgene))
-dom = pd.read_csv(R / "v2_rev/domains/predictions.csv.gz")
-base = pd.concat([pd.read_csv(R / "v2_rev/main/predictions.csv.gz"), pd.read_csv(R / "v2_rev/matched/predictions.csv.gz")])
+dom = pd.read_csv(R / "v2_benchmark/domains/predictions.csv.gz")
+base = pd.concat([pd.read_csv(R / "v2_benchmark/main/predictions.csv.gz"), pd.read_csv(R / "v2_benchmark/matched/predictions.csv.gz")])
 keep = ["shortcuts", "esm2_logreg", "esm2+shortcuts", "kmer3", "gene_name", "geometry", "length"]
 rows = []
 for sub, dq in dom.groupby("subset"):

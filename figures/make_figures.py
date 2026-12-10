@@ -11,7 +11,7 @@ Figure 3 (Figure2.png): AUROC by split with gene-resampled CIs (results/reanalys
 Figure 4 (Figure3.png): held-out genes on the FusionPath-style labels, every model of Table 4 (fp.csv and fpr.csv).
 Figure 5 (Figure4.png): gene-role-free labels: (A) AUROC per training set; (B) gain from adding each embedding to the
        shortcut features (results/reanalysis/v2.csv).
-Figure 6 (Figure5.png): paediatric panel calls under both label sets (results/fp_rev/panel, v2_strict/panel).
+Figure 6 (Figure5.png): paediatric panel calls under both label sets (results/fp_benchmark/panel, v2_strict/panel).
 
 Style: one encoding per model across all figures (colour and marker), categorical colours from the validated palette
 in fixed order (blue, orange, aqua, yellow; checked for colour-vision deficiency), neutral greys for baselines,
@@ -32,7 +32,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 DATA, OUT, PLOT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 OUT.mkdir(parents=True, exist_ok=True)
 PLOT.mkdir(parents=True, exist_ok=True)
-REV = DATA
+RES = DATA
 DPI = 600
 FULL = 7.08  # 180 mm
 
@@ -116,7 +116,7 @@ render_tikz("Figure1")
 # ------------------------------------------------------------------ Figure 2: real fusion proteins and an embedding map
 # Data from fig2_arch3.py and fig2_data.py (results/checks_baselines/fig2_*.csv): four real fusion isoforms with Pfam-A
 # domains and junctions, and a t-SNE map of the ESM-2 650M embeddings of the gene-role-free sequences.
-F2 = REV / "checks_baselines"
+F2 = RES / "checks_baselines"
 if (F2 / "fig2_architectures.csv").exists() and (F2 / "fig2_embedding_map.csv").exists():
     arch = pd.read_csv(F2 / "fig2_architectures.csv")
     doms = pd.read_csv(F2 / "fig2_domains.csv")
@@ -193,7 +193,7 @@ stages = [("1", "Reproduction", "Rebuild FusionPath and characterise its labels"
 pd.DataFrame([{"stage": f"{n} {t}", "design": d} for n, t, d in stages]).to_csv(PLOT / "Figure1_data.csv", index=False)
 
 # ------------------------------------------------------------------ Figure 2: AUROC by split
-b = pd.read_csv(REV / "reanalysis/fp.csv")
+b = pd.read_csv(RES / "reanalysis/fp.csv")
 b = b[(b.labelset == "as_published") & (b.kind == "model")]
 splits = [("random_row", "Random rows\n(FusionPath main split)"), ("random_seq", "Random sequences\n(sequence-grouped split)"),
           ("pair_grouped", "Fusion pair\nheld out"), ("genes_held_out", "Genes held out\n(10 assignments)")]
@@ -226,9 +226,9 @@ save(fig, "Figure2")
 pd.DataFrame(fig2_rows).to_csv(PLOT / "Figure2_data.csv", index=False)
 
 # ------------------------------------------------------------------ Figure 3: held-out genes, every model of Table 3
-hb = pd.read_csv(REV / "reanalysis/fp.csv")
+hb = pd.read_csv(RES / "reanalysis/fp.csv")
 hb = hb[(hb.labelset == "as_published") & (hb.kind == "model") & (hb.split == "genes_held_out")].set_index("name")
-hr = pd.read_csv(REV / "reanalysis/fpr.csv")
+hr = pd.read_csv(RES / "reanalysis/fpr.csv")
 hr = hr[(hr.kind == "model") & (hr.split == "genes_held_out")].set_index("name")
 f3 = [("Baselines without a pLM", [("gene_name", hb, "Gene names only", "gene_name"),
                                    ("gene_role", hb, "Gene-annotation flags", "gene_role"),
@@ -274,7 +274,7 @@ save(fig, "Figure3")
 pd.DataFrame(f3_rows).to_csv(PLOT / "Figure3_data.csv", index=False)
 
 # ------------------------------------------------------------------ Figure 4: gene-role-free labels
-v = pd.read_csv(REV / "reanalysis/v2.csv")
+v = pd.read_csv(RES / "reanalysis/v2.csv")
 rows = [("v2_seeds50", "all test pairs", "AB_all", "All sources"),
         ("v2_seeds50", "all test pairs", "AB_nonRT", "All sources, read-through\npairs removed"),
         ("v2_seeds50", "both genes unseen", "AB_nonRT", "Same, both genes unseen"),
@@ -332,13 +332,13 @@ pd.DataFrame([{"panel": pn, "dataset": ds, "test_pairs": tp, "training_set": sub
 # ------------------------------------------------------------------ Figure 5: paediatric panel
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
-fc = pd.read_csv(REV / "fp_rev/panel/fusion_calls.csv")
+fc = pd.read_csv(RES / "fp_benchmark/panel/fusion_calls.csv")
 fp_share = fc.groupby(["fusion", "model"]).called.mean().unstack()
 length = fc.groupby("fusion").median_len.first()
-ps = pd.read_csv(REV / "v2_strict/panel/panel_scores.csv")
+ps = pd.read_csv(RES / "v2_strict/panel/panel_scores.csv")
 v2_share = (ps.groupby(["model", "repeat", "fusion"]).called.mean() > 0.5).groupby(["fusion", "model"]).mean().unstack()
 fpl = pd.read_csv(DATA / "panel_fusionpath_labels.csv").set_index("fusion").fusionpath_label
-ov = pd.read_csv(REV / "reanalysis/panel_pretrain_overlap_rev.csv")
+ov = pd.read_csv(RES / "reanalysis/panel_pretrain_overlap_isoforms.csv")
 seen = ov.assign(t=ov.iso_split == "train").groupby("fusion").t.sum()
 dis = pd.read_csv(DATA / "panel_pretrain_overlap_isoforms.csv").groupby("fusion").disease.first()
 order = length.sort_values(kind="stable").index

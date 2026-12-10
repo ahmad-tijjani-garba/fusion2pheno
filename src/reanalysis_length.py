@@ -20,10 +20,10 @@ R = P / "results"
 rows = []
 
 # ---------------------------------------------------------------- FusionPath-style labels
-import fp_benchmark_rev as FB  # noqa: E402
+import fp_benchmark as FB  # noqa: E402
 d = FB.load("as_published")
 seqlen = d.seq.str.len()
-pr = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_rev").glob("predictions_*.csv.gz"))])
+pr = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_benchmark").glob("predictions_*.csv.gz"))])
 pr = pr[(pr.labelset == "as_published") & pr.split.str.startswith("genes_held_out_")]
 pr["length"] = pr.row_id.map(seqlen)
 models = ["esm2_650m/mlp", "esm2_3b/mlp", "prot_t5/mlp", "fuson_plm/mlp", "fuson_plm_native/mlp", "fusionpath_like/mlp",
@@ -54,7 +54,7 @@ lencol = "length" if "length" in s.columns else None
 plen = (s.groupby("pair")[lencol].median() if lencol else s.assign(L=s.seq.str.len()).groupby("pair").L.median())
 genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
 genes2 = sorted(set(s.hgene) | set(s.tgene))
-v = pd.read_csv(R / "v2_rev/main/predictions.csv.gz")
+v = pd.read_csv(R / "v2_benchmark/main/predictions.csv.gz")
 v = v[v.subset == "AB_all"]
 m2 = ["shortcuts", "esm2_logreg", "fuson_logreg", "fuson_native_logreg", "prot_t5_logreg", "esm2+shortcuts"]
 w2 = v[v.model.isin(m2)].pivot_table(index=["seed", "pair", "label"], columns="model", values="p").reset_index()

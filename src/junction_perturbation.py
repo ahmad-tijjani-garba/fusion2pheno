@@ -35,7 +35,7 @@ def emb_dir(tag):
 
 
 def main():
-    import fp_benchmark_rev as B
+    import fp_benchmark as B
     import train_v2 as T
     meta = pd.read_csv(P / "derived/perturb_meta.csv")
     target_pairs = set(meta.pair)

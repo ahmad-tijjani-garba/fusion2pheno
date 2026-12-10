@@ -30,7 +30,7 @@ def auc_rows(S, y):
 
 rows = []
 for run in ["main", "seeds50"]:
-    d = RES / "v2_rev" / run
+    d = RES / "v2_benchmark" / run
     fs = [d / "predictions.csv.gz"] + ([d / "predictions_checks.csv.gz"] if (d / "predictions_checks.csv.gz").exists() else [])
     v = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
     v = v[(v.subset == "AB_nonRT") & v.both_unseen.astype(bool)]

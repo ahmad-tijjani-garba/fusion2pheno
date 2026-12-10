@@ -16,8 +16,8 @@ R = P / "results"
 s, _ = T.load()
 genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
 genes = sorted(set(s.hgene) | set(s.tgene))
-probe = pd.concat([pd.read_csv(f) for f in sorted((R / "v2_rev/probes").glob("predictions_*.csv.gz"))], ignore_index=True)
-base = pd.concat([pd.read_csv(R / "v2_rev/main/predictions.csv.gz"), pd.read_csv(R / "v2_rev/matched/predictions.csv.gz")],
+probe = pd.concat([pd.read_csv(f) for f in sorted((R / "v2_benchmark/probes").glob("predictions_*.csv.gz"))], ignore_index=True)
+base = pd.concat([pd.read_csv(R / "v2_benchmark/main/predictions.csv.gz"), pd.read_csv(R / "v2_benchmark/matched/predictions.csv.gz")],
                  ignore_index=True)
 keep = ["shortcuts", "source", "shortcuts+source", "esm2_logreg", "esm2_mlp", "esm2+shortcuts", "fuson_logreg"]
 rows = []

@@ -1,4 +1,4 @@
-"""Release v1.0 data products (derived labels, split manifests, predictions, model versions).
+"""Data products to deposit upon acceptance (derived labels, split manifests, predictions, model versions).
 
 Writes release/ under the project root:
   labels/fusionpath_style_labels.csv.gz        reconstructed FusionPath-style records: genes (raw and HGNC-normalised),
@@ -40,7 +40,7 @@ def sha256(f):
 
 
 def main():
-    import fp_benchmark_rev as B
+    import fp_benchmark as B
     import train_v2 as T
     for d in ("labels", "splits", "predictions", "models"):
         (OUT / d).mkdir(parents=True, exist_ok=True)
@@ -79,16 +79,16 @@ def main():
 
     # predictions
     pred = {
-        "results/fp_rev/predictions_A.csv.gz": "FusionPath-style: random rows, random sequences, fusion pairs, held-out genes assignment 1",
-        "results/fp_rev/predictions_B.csv.gz": "FusionPath-style: held-out genes, assignments 2-4",
-        "results/fp_rev/predictions_C.csv.gz": "FusionPath-style: held-out genes, assignments 5-7",
-        "results/fp_rev/predictions_D.csv.gz": "FusionPath-style: held-out genes, assignments 8-10",
-        "results/fp_rev/predictions_E.csv.gz": "FusionPath-style, case-insensitive benign rule: all splits",
+        "results/fp_benchmark/predictions_A.csv.gz": "FusionPath-style: random rows, random sequences, fusion pairs, held-out genes assignment 1",
+        "results/fp_benchmark/predictions_B.csv.gz": "FusionPath-style: held-out genes, assignments 2-4",
+        "results/fp_benchmark/predictions_C.csv.gz": "FusionPath-style: held-out genes, assignments 5-7",
+        "results/fp_benchmark/predictions_D.csv.gz": "FusionPath-style: held-out genes, assignments 8-10",
+        "results/fp_benchmark/predictions_E.csv.gz": "FusionPath-style, case-insensitive benign rule: all splits",
         "results/audit/physfp_predictions.csv.gz": "FusionPath-style: physicochemical baseline, held-out genes",
-        "results/v2_rev/main/predictions.csv.gz": "Gene-role-free: pooled and single sources, 11 assignments",
-        "results/v2_rev/seeds50/predictions.csv.gz": "Gene-role-free: pooled sources, 50 assignments",
-        "results/v2_rev/family/predictions.csv.gz": "Gene-role-free: gene families held out",
-        "results/v2_rev/matched/predictions.csv.gz": "Gene-role-free: provenance- and layout-matched set",
+        "results/v2_benchmark/main/predictions.csv.gz": "Gene-role-free: pooled and single sources, 11 assignments",
+        "results/v2_benchmark/seeds50/predictions.csv.gz": "Gene-role-free: pooled sources, 50 assignments",
+        "results/v2_benchmark/family/predictions.csv.gz": "Gene-role-free: gene families held out",
+        "results/v2_benchmark/matched/predictions.csv.gz": "Gene-role-free: provenance- and layout-matched set",
         "results/audit/matched2_predictions.csv.gz": "Gene-role-free: provenance-adjusted matched set (concatenated, PCA, stacked)",
         "results/audit/concordant_predictions.csv.gz": "Gene-role-free: concordant translations",
         "results/audit/scen_grf_predictions_1_2_3_4_5_6_7_8_9_10.csv.gz": "Gene-role-free: generalisation scenarios C1-C4",

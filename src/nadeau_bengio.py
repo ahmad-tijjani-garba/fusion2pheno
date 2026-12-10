@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from f2p_root import F2P_CACHE, F2P_ROOT, MMSEQS  # noqa: E402,F401
 
 P = F2P_ROOT
-main = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))])
+main = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))])
 main = main[(main.labelset == "as_published") & main.split.str.startswith("genes_held_out")]
 wt = pd.read_csv(P / "results/checks_baselines/fpextra_predictions.csv.gz"); wt = wt[(wt.labelset == "as_published") & (wt.model == "wt_only/mlp")]
 ph = pd.read_csv(P / "results/audit/physfp_predictions.csv.gz")

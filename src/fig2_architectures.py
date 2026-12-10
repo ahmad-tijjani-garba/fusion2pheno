@@ -19,7 +19,7 @@ import pyhmmer
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 from build_labels_v2 import norm  # noqa: E402
 
 OUT = P / "results/checks_baselines"

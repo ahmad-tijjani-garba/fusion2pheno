@@ -25,7 +25,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 rows = []
 
 # ------------------------------------------------------------------ A1
-pr = pd.concat([pd.read_csv(f) for f in sorted((RES / "fp_rev").glob("predictions_*.csv.gz"))])
+pr = pd.concat([pd.read_csv(f) for f in sorted((RES / "fp_benchmark").glob("predictions_*.csv.gz"))])
 q = pr[(pr.labelset == "as_published") & pr.split.str.startswith("genes_held_out")]
 genes = sorted(set(pr[pr.labelset == "as_published"].hgene) | set(pr[pr.labelset == "as_published"].tgene))
 plms = ["esm2_650m/mlp", "esm2_3b/mlp", "prot_t5/mlp", "fuson_plm/mlp"]
@@ -59,7 +59,7 @@ print(a1.round(4).to_string())
 
 # ------------------------------------------------------------------ A4
 def load_v2(run):
-    d = RES / "v2_rev" / run
+    d = RES / "v2_benchmark" / run
     fs = [d / "predictions.csv.gz"] + ([d / "predictions_checks.csv.gz"] if (d / "predictions_checks.csv.gz").exists() else [])
     return pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
 

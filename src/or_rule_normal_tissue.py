@@ -16,7 +16,7 @@ import pandas as pd
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 import baselines_extended as BX  # noqa: E402
 import or_rule_full as RF  # noqa: E402  (sets B.load_emb to read every embedding folder)
 from build_labels_v2 import norm  # noqa: E402

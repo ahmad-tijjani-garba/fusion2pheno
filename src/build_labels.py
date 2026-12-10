@@ -43,7 +43,7 @@ def key(h, t):
     return f"{sym(h)}::{sym(t)}"
 
 
-def rev(k):
+def reverse_pair(k):
     h, t = k.split("::", 1)
     return f"{t}::{h}"
 
@@ -146,7 +146,7 @@ def pair_table():
     d["normal"] = (d.ctat_normal != "") | d.singh_s3
     d["cancer_any"] = d.civic_any | (d.ctat_cancer_any != "") | (d.mitelman_cases >= 1)
     ca = set(d.index[d.cancer_any])
-    d["cancer_any_either"] = [k in ca or rev(k) in ca for k in d.index]
+    d["cancer_any_either"] = [k in ca or reverse_pair(k) in ca for k in d.index]
     d["negative"] = d.normal & ~d.cancer_any_either
     d["label_v2"] = np.where(d.positive, 1, np.where(d.negative, 0, -1))
     return d

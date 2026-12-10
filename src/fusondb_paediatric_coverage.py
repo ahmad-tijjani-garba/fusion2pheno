@@ -92,7 +92,7 @@ def main():
     rows = []
     for head, tail, disease in PANEL:
         hit = df[df["head"].isin(names(head)) & df["tail"].isin(names(tail))]
-        rev = df[df["head"].isin(names(tail)) & df["tail"].isin(names(head))]
+        reverse = df[df["head"].isin(names(tail)) & df["tail"].isin(names(head))]
         rows.append({
             "fusion": f"{head}::{tail}",
             "disease": disease,
@@ -101,7 +101,7 @@ def main():
             "min_len": hit["length"].min() if len(hit) else None,
             "median_len": hit["length"].median() if len(hit) else None,
             "max_len": hit["length"].max() if len(hit) else None,
-            "n_reverse_orientation": len(rev),
+            "n_reverse_orientation": len(reverse),
             "cancers": "; ".join(sorted(set(hit["cancers"].astype(str))))[:200],
             "sources": "; ".join(sorted(set(hit["primary_sources"].astype(str))))[:120],
         })

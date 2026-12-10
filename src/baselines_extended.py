@@ -1,15 +1,15 @@
 """Extended baseline analyses. CPU only.
 
 Parts (python baselines_extended.py <part> [options]); outputs in results/checks_baselines/:
-  fpextra   FusionPath-style labels as published, genes held out (the 10 assignments of fp_benchmark_rev.py):
+  fpextra   FusionPath-style labels as published, genes held out (the 10 assignments of fp_benchmark.py):
             A6 data-source baselines (one-hot primary source database; + tissue/TCGA project), A7 wild-type-only
             model (ProtBERT embeddings of the wild-type head and tail proteins + missing flags, no fusion embedding;
-            MLP and LR), and log length. Gene-resampled CIs with the saved fp_rev predictions.
+            MLP and LR), and log length. Gene-resampled CIs with the saved fp_benchmark predictions.
   orrule    FusionPath-style labels under the published OR reading of the criteria (records that the released
             code leaves 'Uncertain' become pathogenic: a cancer-derived record with a partner that has a role or is
             in ClinGen or CIViC). Genes held out; --splits to run chunks; 'orboot' merges chunks and bootstraps.
   panel     A5 (and A2): panel scored by models trained on FusionPath-style labels (--labelset as_published|or_rule),
-            5 calibration repeats as in fp_panel_rev.py, with length, length + gene role and shortcut baselines
+            5 calibration repeats as in fp_panel.py, with length, length + gene role and shortcut baselines
             (length + gene role + gene names; panel isoforms have no coordinates, so no layout), and for or_rule also
             the pLM MLPs and the FusionPath-like model.
   matched   the provenance- and layout-matched set of matched_set_auprc.py redrawn with matching seeds 0-20 (seed 0 =
@@ -33,13 +33,13 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 import reanalysis as RA  # noqa: E402
 from build_labels_v2 import norm  # noqa: E402
 from train_seq_models import train_mlp  # noqa: E402
 
 OUT = P / "results/checks_baselines"
-TAGS5 = ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]  # same embedding filter as fp_benchmark_rev
+TAGS5 = ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]  # same embedding filter as fp_benchmark
 MERGED = P / "data/fusionpath_rebuild/01_source_data/merged" / B.FILES["as_published"]
 ROLE_COLS = [f"{s}_{k}" for s in "ht" for k in ("onc", "tsg", "clingen", "civic")]
 
@@ -67,7 +67,7 @@ def extra_cols(d):
 
 
 def load_or():
-    """As fp_benchmark_rev.load('as_published') but 'Uncertain' records are pathogenic (published OR reading)."""
+    """As fp_benchmark.load('as_published') but 'Uncertain' records are pathogenic (published OR reading)."""
     d = pd.read_csv(MERGED, low_memory=False, usecols=["hgene", "tgene", "hgene_role", "tgene_role", "aa_seq", "cancer_label"])
     d["row_id"] = np.arange(len(d))
     d = d.set_index("row_id")
@@ -135,7 +135,7 @@ def part_fpextra(a):
         print(f"fpextra assignment {k}: train {len(T_):,} test {len(E):,} ({int(yte.sum())} pos)", flush=True)
     new = pd.concat(preds)
     new.to_csv(OUT / "fpextra_predictions.csv.gz", index=False)
-    old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))])
+    old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))])
     old = old[(old.labelset == "as_published") & old.split.str.startswith("genes_held_out")].drop(columns="genes_seen")
     q = pd.concat([old, new])
     models = ["gene_name", "gene_role", "kmer3", "esm2_650m/mlp", "fuson_plm_native/mlp", "fusionpath_like/mlp",
@@ -220,7 +220,7 @@ def part_orboot(a):
 
 # ------------------------------------------------------------------ panel
 def part_panel(a):
-    import fp_panel_rev as FPP
+    import fp_panel as FPP
     from fusondb_paediatric_coverage import PANEL, names
     emb = {t: B.load_emb(t) for t in TAGS5}
     W, wlut = B.load_emb("protbert_wt")

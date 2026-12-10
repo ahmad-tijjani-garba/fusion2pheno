@@ -1,9 +1,9 @@
 """Calibration and precision-recall of the held-out-gene classifiers.
 
 Inputs (per-record predictions written by the main analyses):
-  results/fp_rev/predictions_[A-D].csv.gz   FusionPath-style labels, ten held-out-gene assignments (record level)
+  results/fp_benchmark/predictions_[A-D].csv.gz   FusionPath-style labels, ten held-out-gene assignments (record level)
   results/audit/physfp_predictions.csv.gz  physicochemical baseline on the same assignments
-  results/v2_rev/main/predictions.csv.gz    gene-role-free labels, eleven held-out-gene assignments (pair level)
+  results/v2_benchmark/main/predictions.csv.gz    gene-role-free labels, eleven held-out-gene assignments (pair level)
 For each model and gene assignment: Brier score, Brier skill against the test-set prevalence, expected calibration error
 (10 equal-frequency bins), calibration intercept (logistic recalibration with the logit score as offset) and slope
 (logistic regression of the label on the logit score), mean predicted probability, observed prevalence and AUPRC.
@@ -11,7 +11,7 @@ FusionPath-style models were fitted with class-balanced weights, so their probab
 prevalence; the recalibration slope is unaffected by that shift. Models whose scores are not probabilities
 (homology bit scores) are skipped. Summaries are means (min-max) over assignments.
 Usage: python calibration.py <predictions_dir> <out_dir>
-       (predictions_dir holds the input files flattened as fp_rev_predictions_A.csv.gz, ..., v2_rev_main_predictions.csv.gz)
+       (predictions_dir holds the input files flattened as fp_benchmark_predictions_A.csv.gz, ..., v2_benchmark_main_predictions.csv.gz)
 """
 import sys
 from pathlib import Path
@@ -74,7 +74,7 @@ def summarise(per, keys):
 def main(src, out):
     src, out = Path(src), Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    fp = pd.concat([pd.read_csv(src / f"fp_rev_predictions_{x}.csv.gz") for x in "ABCD"]
+    fp = pd.concat([pd.read_csv(src / f"fp_benchmark_predictions_{x}.csv.gz") for x in "ABCD"]
                    + [pd.read_csv(src / "audit_physfp_predictions.csv.gz")], ignore_index=True)
     fp = fp[fp.split.str.startswith("genes_held_out")]
     rows = []
@@ -82,7 +82,7 @@ def main(src, out):
         if q.score.min() < 0 or q.score.max() > 1:  # similarity scores (homology) are not probabilities
             continue
         rows.append({"labels": "FusionPath-style", "model": m, "assignment": s, **calib(q.label, q.score)})
-    v2 = pd.read_csv(src / "v2_rev_main_predictions.csv.gz")
+    v2 = pd.read_csv(src / "v2_benchmark_main_predictions.csv.gz")
     v2 = v2[v2.subset == "AB_all"]
     for (m, s), q in v2.groupby(["model", "seed"]):
         rows.append({"labels": "gene-role-free", "model": m, "assignment": int(s), **calib(q.label, q.p)})

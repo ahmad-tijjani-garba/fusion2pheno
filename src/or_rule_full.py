@@ -14,7 +14,7 @@ import pandas as pd
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 import baselines_extended as BX  # noqa: E402
 
 
@@ -33,7 +33,7 @@ def load_emb_all(tag):
     return np.concatenate(parts), lut
 
 
-B.load_emb = load_emb_all  # every caller in baselines_extended goes through fp_benchmark_rev.load_emb
+B.load_emb = load_emb_all  # every caller in baselines_extended goes through fp_benchmark.load_emb
 BX.OUT = P / "results/checks_baselines/orfull"
 
 if __name__ == "__main__":

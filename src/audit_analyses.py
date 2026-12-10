@@ -97,7 +97,7 @@ def scenario_masks(h, t, pairs, seed):
 
 # ------------------------------------------------------------------ scen_fp
 def part_scen_fp(a):
-    import fp_benchmark_rev as B
+    import fp_benchmark as B
     import train_v2 as T
     d = B.load("as_published")
     emb = {t: B.load_emb(t) for t in TAGS_FP}
@@ -312,7 +312,7 @@ def part_scen_summary(a):
 
 # ------------------------------------------------------------------ physfp
 def part_physfp(a):
-    import fp_benchmark_rev as B
+    import fp_benchmark as B
     from train_seq_models import train_mlp
     d = B.load("as_published")
     emb = {t: B.load_emb(t) for t in ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]}
@@ -334,7 +334,7 @@ def part_physfp(a):
                                        "label": E.label.to_numpy(), "score": p}))
         print(f"physfp split {k}", flush=True)
     phys = pd.concat(preds); phys.to_csv(OUT / "physfp_predictions.csv.gz", index=False)
-    main = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))])
+    main = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))])
     main = main[(main.labelset == "as_published") & main.split.str.startswith("genes_held_out")]
     wt = pd.read_csv(P / "results/checks_baselines/fpextra_predictions.csv.gz")
     wt = wt[(wt.labelset == "as_published") & (wt.model == "wt_only/mlp")]
@@ -642,7 +642,7 @@ def part_subsetstats(a):
     import train_v2 as T
     rows = []
     for run in ["main", "seeds50"]:
-        d = P / "results/v2_rev" / run
+        d = P / "results/v2_benchmark" / run
         fs = [d / "predictions.csv.gz"] + ([d / "predictions_checks.csv.gz"] if (d / "predictions_checks.csv.gz").exists() else [])
         v = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True)
         v = v[(v.subset == "AB_nonRT") & v.both_unseen.astype(bool)]

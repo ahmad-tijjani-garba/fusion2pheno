@@ -4,7 +4,7 @@ Runs on CPE (no training). Writes data/domains/:
   fpr_bundle.npz       Z (FusOn-pLM native fusion embedding | ProtBERT wild-type head | tail | missing flags, float16),
                        dom/go token strings per record, retention features, labels  (FusionPath-style labels, as published)
   fpr_meta.csv.gz      row_id, hgene, tgene, pair, label (same rows and order as Z)
-  fpr_splits.json      the 13 FusionPath-style splits (row_id lists), identical to fp_benchmark_rev.py
+  fpr_splits.json      the 13 FusionPath-style splits (row_id lists), identical to fp_benchmark.py
   v2_domain_features.csv.gz  retention features per (seq_sha1, hgene, tgene) for the gene-role-free sequences
 Domain tokens: Pfam accessions found on the fusion protein (gathering thresholds), in sequence order, max 50.
 GO tokens: GO terms mapped from those Pfam families by pfam2go (InterPro2GO-derived), max 50.
@@ -21,7 +21,7 @@ import pandas as pd
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as FB  # noqa: E402
+import fp_benchmark as FB  # noqa: E402
 
 D = P / "data/domains"
 PF = F2P_CACHE / "pfam"

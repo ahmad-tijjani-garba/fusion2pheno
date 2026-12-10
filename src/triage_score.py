@@ -6,7 +6,7 @@ Settings  pair_unseen   driver pairs removed from training (panel pairs are alre
 Label sets
   gene-role-free  shortcut features (LR), each embedding alone (LR) and with the shortcut features (LR), ESM-2 MLP;
                   C and early stopping on a 15% gene-held-out validation part; scores averaged over 5 gene splits
-  FusionPath-style  gene-role flags (LR, C = 1) and each embedding (LR, C = 0.1, class-balanced), as fp_benchmark_rev.py
+  FusionPath-style  gene-role flags (LR, C = 1) and each embedding (LR, C = 0.1, class-balanced), as fp_benchmark.py
 Baselines  supporting reads, Arriba confidence, protein length; and Arriba confidence with ties broken by each model.
 Metrics    per tumour: driver ranked first (ties averaged), in the top 3, reciprocal rank; 95% CIs resample participants
            (10,000 samples); paired differences from Arriba confidence.
@@ -26,7 +26,7 @@ import pandas as pd
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_labels_v2 as BL  # noqa: E402
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 import train_v2 as T  # noqa: E402
 
 OUT = P / "results/checks_triage"

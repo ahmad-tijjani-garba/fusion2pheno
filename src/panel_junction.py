@@ -1,5 +1,5 @@
 """The paediatric panel scored at one clinically curated junction per fusion instead of every database
-isoform. Runs the unchanged panel scorers (fp_panel_rev.py: FusionPath-style labels; score_panel_v2.py: gene-role-free
+isoform. Runs the unchanged panel scorers (fp_panel.py: FusionPath-style labels; score_panel_v2.py: gene-role-free
 labels) with derived/panel_junction_isoforms.{csv,fasta} (built by triage_ext.py junctions) as the panel.
 Outputs: results/checks_triage/panel_junction_fp/ and results/checks_triage/panel_junction_v2/
 Usage: python panel_junction.py fp | v2
@@ -62,7 +62,7 @@ def lookup(tag, sha1s):
 
 
 if MODE in ("fp", "fp_pass"):
-    import fp_panel_rev as F
+    import fp_panel as F
     F.OUT = P / ("results/audit/panel_pass_fp" if MODE == "fp_pass" else "results/checks_triage/panel_junction_fp")
     csv_orig, open_orig = pd.read_csv, builtins.open
 

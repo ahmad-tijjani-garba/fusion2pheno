@@ -5,7 +5,7 @@ product of its two genes' counts; the same draw is applied to every gene assignm
 over assignments, so the interval reflects that assignments share genes and pairs. Weighted AUROC with ties = 1/2.
 
 Parts (each writes results/reanalysis/<part>*.csv and a section of results/reanalysis/summary.md):
-  fp       FusionPath-style benchmark (fp_rev predictions): every model on every split, paired differences
+  fp       FusionPath-style benchmark (fp_benchmark predictions): every model on every split, paired differences
   v2       gene-role-free labels: main, family-held-out, 50-assignment and single-source runs; all / both genes
            unseen / no FusOn-DB sequence; models and paired differences
   pooling  Nadeau-Bengio corrected intervals with record-level and gene-level test/train ratios
@@ -89,7 +89,7 @@ def summarise(point, draws, per, models, comps, extra):
 
 # ------------------------------------------------------------------ FusionPath-style benchmark
 def part_fp():
-    pr = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_rev").glob("predictions_*.csv.gz"))])
+    pr = pd.concat([pd.read_csv(f) for f in sorted((R / "fp_benchmark").glob("predictions_*.csv.gz"))])
     rows = []
     for labelset, q in pr.groupby("labelset"):
         genes = sorted(set(q.hgene) | set(q.tgene))
@@ -122,7 +122,7 @@ def part_v2():
             ("seeds50", "gene", ["predictions.csv.gz", "predictions_checks.csv.gz"]),
             ("matched", "gene", ["predictions.csv.gz"])]
     for name, mode, files in runs:
-        d = R / "v2_rev" / name
+        d = R / "v2_benchmark" / name
         fs = [d / f for f in files if (d / f).exists()]
         if not fs:
             print(f"v2 {name}: no predictions yet", flush=True)
@@ -224,7 +224,7 @@ def panel_table(fus, label, models_pairs, b=10000):
 
 def part_panel():
     rows = []
-    f = R / "fp_rev/panel/fusion_calls.csv"
+    f = R / "fp_benchmark/panel/fusion_calls.csv"
     if f.exists():
         fus = pd.read_csv(f)
         pairs = [("fuson_plm/mlp", "esm2_650m/mlp"), ("fuson_plm/logreg", "esm2_650m/logreg"), ("fuson_plm_native/mlp", "fuson_plm/mlp"),
@@ -267,7 +267,7 @@ def part_overlap():
     tab = s.drop_duplicates("sha1").groupby(["label", "fuson_split"]).size().unstack(fill_value=0)
     tab.to_csv(OUT / "overlap_v2_sequences.csv")
     pair_in_train = s.groupby("pair").fuson_split.apply(lambda x: (x == "train").any())
-    f = [R / "v2_rev/main/predictions.csv.gz"]
+    f = [R / "v2_benchmark/main/predictions.csv.gz"]
     if f[0].exists():
         pr = pd.read_csv(f[0])
         genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
@@ -292,8 +292,8 @@ def part_overlap():
                                    "median_test_pos": float(np.median([b_.label.sum() for b_ in blocks]))})
     # FusionPath-style benchmark: share of test records whose sequence is in FusOn-pLM's training split
     fp = pd.concat([pd.read_csv(f, usecols=["labelset", "split", "model", "row_id", "label", "score"])
-                    for f in sorted((R / "fp_rev").glob("predictions_*.csv.gz"))])
-    import fp_benchmark_rev as Bm
+                    for f in sorted((R / "fp_benchmark").glob("predictions_*.csv.gz"))])
+    import fp_benchmark as Bm
     d = Bm.load("as_published")
     mem = d.sha1.map(split_of).fillna("none")
     rows.append({"dataset": "overlap_fp", "name": "labelled records by FusOn-pLM split",

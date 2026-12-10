@@ -185,8 +185,8 @@ def part_a(s, emb):
 
 # ------------------------------------------------------------------ Part B and C
 def fp_blocks():
-    pr = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))]
-                   + [pd.read_csv(P / "results/fp_rev_fpr/predictions_FPR.csv.gz")])
+    pr = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))]
+                   + [pd.read_csv(P / "results/fp_reimplementation/predictions_FPR.csv.gz")])
     pr = pr[pr.labelset == "as_published"]
     return pr
 
@@ -217,9 +217,9 @@ def parts_bc(s):
     # gene-role-free
     genes = sorted(set(s.hgene) | set(s.tgene))
     genes_of = dict(zip(s.pair, zip(s.hgene, s.tgene)))
-    v = pd.concat([pd.read_csv(P / "results/v2_rev/seeds50/predictions.csv.gz"),
-                   pd.read_csv(P / "results/v2_rev/seeds50/predictions_checks.csv.gz"),
-                   pd.read_csv(P / "results/v2_rev/matched/predictions.csv.gz")], ignore_index=True)
+    v = pd.concat([pd.read_csv(P / "results/v2_benchmark/seeds50/predictions.csv.gz"),
+                   pd.read_csv(P / "results/v2_benchmark/seeds50/predictions_checks.csv.gz"),
+                   pd.read_csv(P / "results/v2_benchmark/matched/predictions.csv.gz")], ignore_index=True)
     v["hgene"] = v.pair.map(lambda z: genes_of[z][0]); v["tgene"] = v.pair.map(lambda z: genes_of[z][1])
     v2_models = ["gene_name", "length", "geometry", "kmer3", "shortcuts", "source", "esm2_logreg", "fuson_logreg",
                  "prot_t5_logreg", "esm2_3b_logreg", "esm2+shortcuts", "fuson+shortcuts", "esm2_mlp", "fuson_mlp"]

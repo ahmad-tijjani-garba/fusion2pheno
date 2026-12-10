@@ -8,7 +8,7 @@ Replaces score_panel.py (single calibration) and the mean-pooling part of poolin
   * an isoform is called when its score is strictly above the 90%-specificity threshold on calibration benign pairs
     (so a constant default score equal to the threshold is not a call); a fusion when more than half its isoforms are;
   * discrimination: AUROC of fusion-level mean scores against held-out calibration benign pairs.
-Outputs: results/fp_rev/panel/{isoform_scores.csv.gz, fusion_calls.csv, calibration.csv, summary.md}
+Outputs: results/fp_benchmark/panel/{isoform_scores.csv.gz, fusion_calls.csv, calibration.csv, summary.md}
 """
 from f2p_root import F2P_ROOT  # paths: see src/f2p_root.py
 import sys
@@ -23,12 +23,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 from build_labels_v2 import norm  # noqa: E402
 from fusondb_paediatric_coverage import PANEL, names  # noqa: E402
 from train_seq_models import train_mlp  # noqa: E402
 
-OUT = P / "results/fp_rev/panel"
+OUT = P / "results/fp_benchmark/panel"
 TAGS = ["esm2_650m", "fuson_plm", "fuson_plm_native", "esm2_3b", "prot_t5"]
 
 

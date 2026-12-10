@@ -108,7 +108,7 @@ def evidence():
     d["normal"] = (d.ctat_normal != "") | d.singh_s3
     d["cancer_any"] = d.civic_any | (d.ctat_cancer_any != "") | (d.mitelman_cases_all >= 1)
     ca = set(d.index[d.cancer_any])
-    d["cancer_any_either"] = [k in ca or bl.rev(k) in ca for k in d.index]
+    d["cancer_any_either"] = [k in ca or bl.reverse_pair(k) in ca for k in d.index]
     d["negative"] = d.normal & ~d.cancer_any_either
     d["label"] = np.where(d.positive, 1, np.where(d.negative, 0, -1))
     return d

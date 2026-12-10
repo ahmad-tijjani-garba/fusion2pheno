@@ -5,7 +5,7 @@ Every arm gets the same budget, chosen on validation AUROC within each gene assi
   MLP (one hidden layer, ReLU): width {256, 512} x dropout {0.2, 0.5} x weight decay {1e-4, 1e-2}, AdamW lr 1e-3,
        early stopping as in the original code; the selected configuration is then refitted with 3 seeds/initialisations.
 Parts (python equal_budget_tuning.py <part> [--splits ...] [--subsets ...] --run-name x):
-  fp      FusionPath-style labels as published, genes held out (assignments 1-10 of fp_benchmark_rev.py): tuned LR for
+  fp      FusionPath-style labels as published, genes held out (assignments 1-10 of fp_benchmark.py): tuned LR for
           gene names, 3-mer composition, ESM-2 650M, ESM-2 3B, ProtT5-XL, FusOn-pLM and the FusionPath-like features;
           tuned MLP for the four pLMs and the FusionPath-like features. Homology has no hyperparameter (saved scores).
   fpboot  gene-resampled CIs: tuned pLM MLPs against tuned gene names, tuned 3-mer and homology (Holm within the 12),
@@ -32,7 +32,7 @@ from scipy import sparse
 
 P = F2P_ROOT
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import fp_benchmark_rev as B  # noqa: E402
+import fp_benchmark as B  # noqa: E402
 import reanalysis as RA  # noqa: E402
 
 OUT = P / "results/checks_baselines"
@@ -149,7 +149,7 @@ def part_fp(a):
 
 def part_fpboot(a):
     q = pd.concat([pd.read_csv(f) for f in sorted(OUT.glob("tune_fp_predictions_*.csv.gz"))])
-    old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_rev").glob("predictions_*.csv.gz"))])
+    old = pd.concat([pd.read_csv(f) for f in sorted((P / "results/fp_benchmark").glob("predictions_*.csv.gz"))])
     old = old[(old.labelset == "as_published") & old.split.str.startswith("genes_held_out")].drop(columns=["genes_seen", "labelset", "pair"])
     keep_old = ["homology", "gene_name", "kmer3"] + [f"{t}/mlp" for t in PLMS] + ["fusionpath_like/mlp"]
     old = old[old.model.isin(keep_old)]

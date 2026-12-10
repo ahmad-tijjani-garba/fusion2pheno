@@ -33,7 +33,7 @@ def clean(s):
 
 
 seqs = {}  # sha1 -> (seq, set)
-import fp_benchmark_rev as FB  # noqa: E402
+import fp_benchmark as FB  # noqa: E402
 for s in FB.load("as_published").seq:
     seqs.setdefault(sha(s), (s, "fusionpath_style"))
 import train_v2 as T  # noqa: E402
